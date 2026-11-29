@@ -8,6 +8,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.shadowbase.shadowbase.schema.MigrationExecutionResult;
+import com.shadowbase.shadowbase.schema.MigrationSimulationRequest;
 import com.shadowbase.shadowbase.schema.SchemaDifference;
 import com.shadowbase.shadowbase.schema.TargetSchemaDTO;
 import com.shadowbase.shadowbase.schema.TableInfo;
@@ -20,51 +21,54 @@ public class MigrationSimulationService {
     private final MigrationPlanService planService;
     private final MigrationValidationService validationService;
     private final MigrationExecutionService executionService;
+    private final RollbackService rollbackService;
 
     public MigrationSimulationService(
             MigrationSchemaReaderService schemaReaderService,
             SchemaComparisonService comparisonService,
             MigrationPlanService planService,
             MigrationValidationService validationService,
-            MigrationExecutionService executionService) {
+            MigrationExecutionService executionService,
+            RollbackService rollbackService) {
 
         this.schemaReaderService = schemaReaderService;
         this.comparisonService = comparisonService;
         this.planService = planService;
         this.validationService = validationService;
         this.executionService = executionService;
+        this.rollbackService = rollbackService;
     }
 
     public MigrationExecutionResult simulateMigration(
-            TargetSchemaDTO targetSchema) {
+            MigrationSimulationRequest request) {
 
         LocalDateTime startTime = LocalDateTime.now();
 
         try {
 
-            if (targetSchema == null || targetSchema.getTables() == null) {
+            if (request == null || request.getTargetSchema() == null
+                    || request.getTargetSchema().getTables() == null) {
+
                 throw new IllegalArgumentException(
                         "Target schema is missing."
                 );
             }
 
-            // Step 1: Read current migration database schema
+            TargetSchemaDTO targetSchema = request.getTargetSchema();
+
             List<TableInfo> currentSchema =
                     schemaReaderService.getTables();
 
-            // Step 2: Compare current schema with target schema
             List<SchemaDifference> differences =
                     comparisonService.compareSchemas(
                             currentSchema, targetSchema
                     );
 
-            // Step 3: Generate migration SQL plan
             List<String> migrationPlan =
                     planService.generatePlan(
                             differences, targetSchema
                     );
 
-            // Step 4: Validate generated SQL
             List<String> validationErrors =
                     validationService.validatePlan(migrationPlan);
 
@@ -76,7 +80,6 @@ public class MigrationSimulationService {
                 );
             }
 
-            // No changes required
             if (migrationPlan.isEmpty()) {
 
                 MigrationExecutionResult result =
@@ -94,11 +97,21 @@ public class MigrationSimulationService {
                 return result;
             }
 
-            // Step 5: Execute approved SQL
+            if (!request.isApproved()) {
+
+                return createFailedResult(
+                        startTime,
+                        "Migration execution blocked. Explicit approval is required."
+                );
+            }
+
             MigrationExecutionResult result =
                     executionService.executeMigration(migrationPlan);
 
-            // Step 6: Verify schema after execution
+            if (!"SUCCESS".equals(result.getStatus())) {
+                return result;
+            }
+
             List<TableInfo> updatedSchema =
                     schemaReaderService.getTables();
 
@@ -112,10 +125,16 @@ public class MigrationSimulationService {
             result.setSchemaVerified(verified);
 
             if (verified) {
+
                 result.setVerificationMessage(
                         "Migration schema matches the requested target schema."
                 );
+
+                // Store rollback information after verified migration
+                rollbackService.recordSuccessfulMigration(differences);
+
             } else {
+
                 result.setVerificationMessage(
                         "Schema verification failed. "
                         + remainingDifferences.size()

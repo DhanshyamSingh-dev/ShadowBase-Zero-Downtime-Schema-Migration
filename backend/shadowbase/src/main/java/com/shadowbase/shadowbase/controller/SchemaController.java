@@ -17,12 +17,15 @@ import com.shadowbase.shadowbase.schema.SchemaDifference;
 import com.shadowbase.shadowbase.schema.TargetSchemaDTO;
 import com.shadowbase.shadowbase.schema.TableInfo;
 import com.shadowbase.shadowbase.schema.MigrationExecutionResult;
+import com.shadowbase.shadowbase.schema.MigrationSimulationRequest;
+import com.shadowbase.shadowbase.schema.RollbackRequest;
 
 import com.shadowbase.shadowbase.service.SchemaReaderService;
 import com.shadowbase.shadowbase.service.SchemaComparisonService;
 import com.shadowbase.shadowbase.service.MigrationPlanService;
 import com.shadowbase.shadowbase.service.MigrationValidationService;
 import com.shadowbase.shadowbase.service.MigrationSimulationService;
+import com.shadowbase.shadowbase.service.RollbackService;
 
 @RestController
 public class SchemaController {
@@ -32,19 +35,22 @@ public class SchemaController {
     private final MigrationPlanService planService;
     private final MigrationValidationService validationService;
     private final MigrationSimulationService simulationService;
+    private final RollbackService rollbackService;
 
     public SchemaController(
             SchemaReaderService schemaReaderService,
             SchemaComparisonService comparisonService,
             MigrationPlanService planService,
             MigrationValidationService validationService,
-            MigrationSimulationService simulationService) {
+            MigrationSimulationService simulationService,
+            RollbackService rollbackService) {
 
         this.schemaReaderService = schemaReaderService;
         this.comparisonService = comparisonService;
         this.planService = planService;
         this.validationService = validationService;
         this.simulationService = simulationService;
+        this.rollbackService = rollbackService;
     }
 
     @GetMapping("/api/schema/tables")
@@ -188,8 +194,16 @@ public class SchemaController {
     // Run migration simulation on isolated test database
     @PostMapping("/api/migrations/simulate")
     public MigrationExecutionResult simulateMigration(
-            @RequestBody TargetSchemaDTO targetSchema) {
+            @RequestBody MigrationSimulationRequest request) {
 
-        return simulationService.simulateMigration(targetSchema);
+        return simulationService.simulateMigration(request);
+    }
+
+    // Rollback the last supported successful migration
+    @PostMapping("/api/migrations/rollback")
+    public MigrationExecutionResult rollbackMigration(
+            @RequestBody RollbackRequest request) {
+
+        return rollbackService.rollback(request);
     }
 }

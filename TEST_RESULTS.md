@@ -1,13 +1,15 @@
+
 # ShadowBase – API Test Results
 
 ## 1. Testing Overview
 
-This document contains the test results of ShadowBase database schema comparison and migration planning APIs.
+This document contains the test results of ShadowBase database schema comparison, migration planning, migration execution, and rollback APIs.
 
-**Database:** shadowbase_test  
-**Testing Tool:** Postman  
-**HTTP Method:** POST  
-**Migration Plan Endpoint:** `/api/migrations/plan`
+**Databases:**
+- shadowbase_test
+- shadowbase_migration_test
+
+**Testing Tool:** Postman
 
 ## 2. Day 13 – API Test Scenarios
 
@@ -50,7 +52,7 @@ This document contains the test results of ShadowBase database schema comparison
 - HTTP Status: 200 OK
 - Result: PASS
 
-## 3. Test Summary
+## 3. Day 13 Test Summary
 
 | Test Case | Result |
 |---|---|
@@ -63,15 +65,84 @@ This document contains the test results of ShadowBase database schema comparison
 **Passed:** 4  
 **Failed:** 0
 
-## 4. Safety Verification
+## 4. Week 3 – Day 15–19 Testing
 
-- Column removal does not automatically execute destructive SQL.
-- Manual review is required for column removal.
-- Migration SQL is generated but not executed.
-- No actual database migration was performed during these API tests.
+### Test Case 1: Isolated Migration Database Setup
 
-## 5. Conclusion
+- Database: shadowbase_migration_test
+- Expected Result: Migration execution should use a separate isolated test database.
+- Actual Result: Separate DataSource was configured and migration execution was performed against the isolated database.
+- Result: PASS
 
-All four Day 13 API test scenarios passed successfully.
+### Test Case 2: Migration Approval Validation
 
-ShadowBase successfully identifies schema differences, generates migration plans, and applies manual review protection for column removal operations.
+- Endpoint: POST /api/migrations/simulate
+- Approval: false
+- Expected Result: Migration execution should be blocked without explicit approval.
+- Actual Result: Migration execution was blocked. No SQL statements were executed.
+- Error Message: Migration execution blocked. Explicit approval is required.
+- Result: PASS
+
+### Test Case 3: Approved Migration Execution
+
+- Database: shadowbase_migration_test
+- Table: products
+- New Column: approval_test
+- Data Type: VARCHAR(50)
+- Approval: true
+- Expected Result: Approved migration should execute and verify the resulting schema.
+- Actual Result: ALTER TABLE ADD COLUMN executed successfully. Schema verification returned true.
+- Result: PASS
+
+### Test Case 4: Rollback Approval Validation
+
+- Endpoint: POST /api/migrations/rollback
+- Approval: false
+- Expected Result: Rollback should be blocked without explicit approval.
+- Actual Result: Rollback was blocked. No SQL statements were executed.
+- Error Message: Rollback blocked. Explicit approval is required.
+- Result: PASS
+
+### Test Case 5: Approved Rollback Execution
+
+- Database: shadowbase_migration_test
+- Table: products
+- Column: rollback_test
+- Approval: true
+- Expected Result: Approved rollback should remove the added column and verify the resulting schema.
+- Actual Result: ALTER TABLE DROP COLUMN executed successfully. Schema verification confirmed that the added column was removed.
+- Result: PASS
+
+## 5. Week 3 Test Summary
+
+| Test Case | Result |
+|---|---|
+| Isolated Migration Database | PASS |
+| Migration Approval Validation | PASS |
+| Approved Migration Execution | PASS |
+| Rollback Approval Validation | PASS |
+| Approved Rollback Execution | PASS |
+
+**Total Test Cases:** 5  
+**Passed:** 5  
+**Failed:** 0
+
+## 6. Safety Verification
+
+- Migration execution is restricted to the isolated migration test database.
+- Explicit approval is required before migration execution.
+- Explicit approval is required before rollback execution.
+- Migration execution results include start time, end time, status, and error information.
+- Schema verification is performed after migration execution.
+- Rollback is currently supported for successful ADD_COLUMN operations.
+- Unsupported and destructive operations require manual review.
+- DROP COLUMN can permanently remove column data.
+- Rollback tracking is currently maintained in application memory and is not persistent across application restarts.
+
+## 7. Conclusion
+
+All four Day 13 API test scenarios and all five Week 3 Day 15–19 test scenarios passed successfully.
+
+ShadowBase can compare database schemas, generate and validate migration plans, execute approved migrations in an isolated test database, verify resulting schemas, and perform approved rollback for supported ADD_COLUMN operations.
+
+Migration history tracking and persistent rollback management remain planned features.

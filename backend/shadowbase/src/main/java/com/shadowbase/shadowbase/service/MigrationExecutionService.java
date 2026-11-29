@@ -29,8 +29,24 @@ public class MigrationExecutionService {
         this.validationService = validationService;
     }
 
+    // Execute normal migration SQL
     public MigrationExecutionResult executeMigration(
             List<String> approvedSql) {
+
+        return executeStatements(approvedSql, false);
+    }
+
+    // Execute validated rollback SQL
+    public MigrationExecutionResult executeRollback(
+            List<String> rollbackSql) {
+
+        return executeStatements(rollbackSql, true);
+    }
+
+    // Common controlled SQL execution method
+    private MigrationExecutionResult executeStatements(
+            List<String> sqlStatements,
+            boolean rollback) {
 
         MigrationExecutionResult result =
                 new MigrationExecutionResult();
@@ -42,15 +58,21 @@ public class MigrationExecutionService {
 
         try {
 
-            if (approvedSql == null || approvedSql.isEmpty()) {
+            if (sqlStatements == null || sqlStatements.isEmpty()) {
                 throw new IllegalArgumentException(
-                        "No approved SQL statements provided."
+                        "No SQL statements provided."
                 );
             }
 
-            // Validate SQL before execution
-            List<String> validationErrors =
-                    validationService.validatePlan(approvedSql);
+            List<String> validationErrors;
+
+            if (rollback) {
+                validationErrors =
+                        validationService.validateRollbackPlan(sqlStatements);
+            } else {
+                validationErrors =
+                        validationService.validatePlan(sqlStatements);
+            }
 
             if (!validationErrors.isEmpty()) {
                 throw new IllegalArgumentException(
@@ -61,19 +83,18 @@ public class MigrationExecutionService {
             try (Connection connection =
                          migrationDataSource.getConnection()) {
 
-                // Safety check
                 if (!"shadowbase_migration_test".equals(
                         connection.getCatalog())) {
 
                     throw new IllegalStateException(
-                            "Migration blocked: unsafe database target."
+                            "Execution blocked: unsafe database target."
                     );
                 }
 
                 try (Statement statement =
                              connection.createStatement()) {
 
-                    for (String sql : approvedSql) {
+                    for (String sql : sqlStatements) {
 
                         statement.executeUpdate(sql);
                         executedStatements.add(sql);

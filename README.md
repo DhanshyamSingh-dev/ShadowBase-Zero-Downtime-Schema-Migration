@@ -1,3 +1,4 @@
+
 # ShadowBase: Zero-Downtime Schema Migration Sandbox
 
 ## 1. Project Overview
@@ -44,6 +45,22 @@ The objective is to build a safe and controlled environment for analyzing, valid
 - No-change schema validation
 - API test scenario verification
 
+### Week 3 (Day 15–19)
+- Isolated migration test database setup
+- Separate DataSource configuration for migration testing
+- Approved migration SQL execution
+- Migration execution result tracking
+- Start time and end time capture
+- Execution status and error reporting
+- Post-migration schema verification
+- Migration approval validation
+- SQL operation validation
+- Rollback service implementation
+- Explicit approval required for rollback
+- Rollback execution for supported ADD_COLUMN operations
+- Post-rollback schema verification
+- Protection against unsupported rollback operations
+
 ## 5. API Endpoints
 
 | Method | Endpoint | Purpose |
@@ -52,16 +69,20 @@ The objective is to build a safe and controlled environment for analyzing, valid
 | GET | `/api/schema/tables` | Read database tables |
 | POST | `/api/schema/compare` | Compare database schemas |
 | POST | `/api/migrations/plan` | Generate and validate migration plans |
+| POST | `/api/migrations/simulate` | Execute approved migration in isolated test database |
+| POST | `/api/migrations/rollback` | Execute an approved supported rollback |
 
 ## 6. Current Project Status
 
-Week 1 and Day 12–13 development tasks have been implemented and tested.
+Week 1, Week 2, and Week 3 Day 15–19 development tasks have been implemented and tested.
 
-The application successfully compares database schemas, detects schema differences, generates migration SQL statements, and validates migration plans.
+The application can compare database schemas, detect schema differences, generate migration SQL statements, and validate migration plans.
 
-The migration planner currently generates SQL statements but does not execute migrations against the database.
+Approved migration statements can be executed against the isolated migration test database. The application captures execution details and verifies the resulting schema against the requested target schema.
 
-Column removal operations require manual review to prevent accidental data loss.
+The rollback service currently supports rollback of successful ADD_COLUMN migrations by generating DROP COLUMN statements. Explicit approval is required before rollback execution.
+
+Unsupported and destructive operations require manual review. Automatic rollback is limited to supported operations and does not guarantee recovery of deleted data.
 
 ## 7. API Test Scenarios – Day 13
 
@@ -104,13 +125,12 @@ Column removal operations require manual review to prevent accidental data loss.
 
 ## 8. Planned Features
 
-- Advanced schema comparison
-- SQL migration execution
 - Migration history tracking
-- Error detection and reporting
-- Migration rollback strategy
+- Migration history REST APIs
+- Error detection and reporting improvements
 - Frontend and backend integration
 - Migration testing and validation improvements
+- Further rollback strategy improvements
 
 ## 9. Development Goals
 
@@ -147,3 +167,47 @@ Java Development Internship Project – Infotact Solutions.
 - Expected Result: API should read all three original tables after restoring the database configuration.
 - Actual Result: All three tables were returned successfully.
 - Status: PASS
+
+## 12. Week 3 Test Results – Day 15–19
+
+### Test Case 1: Isolated Migration Database
+- Database: shadowbase_migration_test
+- Expected Result: Migration execution should use the isolated test database.
+- Actual Result: Migration execution was successfully performed against the isolated database.
+- Status: PASS
+
+### Test Case 2: Migration Approval Validation
+- Endpoint: POST /api/migrations/simulate
+- Expected Result: Migration should be blocked without explicit approval.
+- Actual Result: Migration execution was blocked when approval was false.
+- Status: PASS
+
+### Test Case 3: Approved Migration Execution
+- Database: shadowbase_migration_test
+- Table: products
+- New Column: approval_test
+- Expected Result: Approved migration should execute and verify the resulting schema.
+- Actual Result: Migration executed successfully and schema verification passed.
+- Status: PASS
+
+### Test Case 4: Rollback Approval Validation
+- Endpoint: POST /api/migrations/rollback
+- Expected Result: Rollback should be blocked without explicit approval.
+- Actual Result: Rollback was blocked when approval was false. No SQL statements were executed.
+- Status: PASS
+
+### Test Case 5: Approved Rollback Execution
+- Database: shadowbase_migration_test
+- Table: products
+- Column: rollback_test
+- Expected Result: Approved rollback should remove the added column and verify the resulting schema.
+- Actual Result: DROP COLUMN statement executed successfully. Schema verification confirmed that the added column was removed.
+- Status: PASS
+
+## 13. Rollback Limitations
+
+- Automatic rollback currently supports successful ADD_COLUMN migrations.
+- Unsupported operations require manual review.
+- DROP COLUMN can permanently remove column data.
+- Rollback tracking is currently maintained in application memory and is not persistent across application restarts.
+- Migration history and persistent rollback tracking are planned for a future development stage.
