@@ -22,6 +22,7 @@ public class MigrationSimulationService {
     private final MigrationValidationService validationService;
     private final MigrationExecutionService executionService;
     private final RollbackService rollbackService;
+    private final MigrationHistoryService historyService;
 
     public MigrationSimulationService(
             MigrationSchemaReaderService schemaReaderService,
@@ -29,7 +30,8 @@ public class MigrationSimulationService {
             MigrationPlanService planService,
             MigrationValidationService validationService,
             MigrationExecutionService executionService,
-            RollbackService rollbackService) {
+            RollbackService rollbackService,
+            MigrationHistoryService historyService) {
 
         this.schemaReaderService = schemaReaderService;
         this.comparisonService = comparisonService;
@@ -37,12 +39,15 @@ public class MigrationSimulationService {
         this.validationService = validationService;
         this.executionService = executionService;
         this.rollbackService = rollbackService;
+        this.historyService = historyService;
     }
 
     public MigrationExecutionResult simulateMigration(
             MigrationSimulationRequest request) {
 
         LocalDateTime startTime = LocalDateTime.now();
+
+        MigrationExecutionResult result;
 
         try {
 
@@ -74,16 +79,14 @@ public class MigrationSimulationService {
 
             if (!validationErrors.isEmpty()) {
 
-                return createFailedResult(
+                result = createFailedResult(
                         startTime,
                         String.join("; ", validationErrors)
                 );
-            }
 
-            if (migrationPlan.isEmpty()) {
+            } else if (migrationPlan.isEmpty()) {
 
-                MigrationExecutionResult result =
-                        new MigrationExecutionResult();
+                result = new MigrationExecutionResult();
 
                 result.setStartTime(startTime);
                 result.setEndTime(LocalDateTime.now());
@@ -94,60 +97,84 @@ public class MigrationSimulationService {
                         "No migration required. Schema already matches target."
                 );
 
-                return result;
-            }
+            } else if (!request.isApproved()) {
 
-            if (!request.isApproved()) {
-
-                return createFailedResult(
+                result = createFailedResult(
                         startTime,
                         "Migration execution blocked. Explicit approval is required."
                 );
+
+            } else {
+
+                result = executionService.executeMigration(migrationPlan);
+
+                if ("SUCCESS".equals(result.getStatus())) {
+
+                    List<TableInfo> updatedSchema =
+                            schemaReaderService.getTables();
+
+                    List<SchemaDifference> remainingDifferences =
+                            comparisonService.compareSchemas(
+                                    updatedSchema, targetSchema
+                            );
+
+                    boolean verified = remainingDifferences.isEmpty();
+
+                    result.setSchemaVerified(verified);
+
+                    if (verified) {
+
+                        result.setVerificationMessage(
+                                "Migration schema matches the requested target schema."
+                        );
+
+                        // Store rollback information after verified migration
+                        rollbackService.recordSuccessfulMigration(differences);
+
+                    } else {
+
+                        result.setVerificationMessage(
+                                "Schema verification failed. "
+                                + remainingDifferences.size()
+                                + " differences remain."
+                        );
+                    }
+                }
             }
 
-            MigrationExecutionResult result =
-                    executionService.executeMigration(migrationPlan);
+        } catch (Exception e) {
 
-            if (!"SUCCESS".equals(result.getStatus())) {
-                return result;
-            }
+            result = createFailedResult(
+                    startTime,
+                    e.getMessage() != null
+                            ? e.getMessage()
+                            : "Unexpected migration error."
+            );
+        }
 
-            List<TableInfo> updatedSchema =
-                    schemaReaderService.getTables();
+        // Save migration result in history
+        try {
 
-            List<SchemaDifference> remainingDifferences =
-                    comparisonService.compareSchemas(
-                            updatedSchema, targetSchema
-                    );
+            historyService.saveHistory("EXECUTION", result);
 
-            boolean verified = remainingDifferences.isEmpty();
+        } catch (Exception historyException) {
 
-            result.setSchemaVerified(verified);
+            String message = "Migration history could not be saved: "
+                    + historyException.getMessage();
 
-            if (verified) {
+            if (result.getVerificationMessage() == null) {
 
-                result.setVerificationMessage(
-                        "Migration schema matches the requested target schema."
-                );
-
-                // Store rollback information after verified migration
-                rollbackService.recordSuccessfulMigration(differences);
+                result.setVerificationMessage(message);
 
             } else {
 
                 result.setVerificationMessage(
-                        "Schema verification failed. "
-                        + remainingDifferences.size()
-                        + " differences remain."
+                        result.getVerificationMessage() + " " + message
                 );
             }
-
-            return result;
-
-        } catch (Exception e) {
-
-            return createFailedResult(startTime, e.getMessage());
         }
+
+        return result;
     }
 
     private MigrationExecutionResult createFailedResult(

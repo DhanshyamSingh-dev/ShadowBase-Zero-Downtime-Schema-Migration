@@ -1,4 +1,8 @@
 
+/* ==============================
+   GLOBAL STYLES
+================================= */
+
 * {
     margin: 0;
     padding: 0;
@@ -6,7 +10,7 @@
 }
 
 body {
-    font-family: Arial, sans-serif;
+    font-family: Arial, Helvetica, sans-serif;
     background: #f1f5f9;
     color: #1e293b;
 }
@@ -16,40 +20,57 @@ body {
     min-height: 100vh;
 }
 
-/* Sidebar */
+
+/* ==============================
+   SIDEBAR
+================================= */
+
 .sidebar {
     width: 250px;
+    min-height: 100vh;
     background: #0f172a;
     color: white;
     padding: 25px 15px;
+    flex-shrink: 0;
 }
 
 .sidebar h2 {
     text-align: center;
     margin-bottom: 35px;
+    font-size: 25px;
     color: #38bdf8;
 }
 
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
 .sidebar nav a {
-    display: block;
     text-decoration: none;
     color: #cbd5e1;
-    padding: 14px;
-    margin-bottom: 8px;
-    border-radius: 6px;
+    padding: 13px 15px;
+    border-radius: 7px;
     transition: 0.3s;
+    font-size: 15px;
 }
 
 .sidebar nav a:hover,
 .sidebar nav a.active {
-    background: #1e293b;
-    color: #38bdf8;
+    background: #0284c7;
+    color: white;
 }
 
-/* Main Content */
+
+/* ==============================
+   MAIN CONTENT
+================================= */
+
 .main-content {
     flex: 1;
     padding: 35px;
+    min-width: 0;
 }
 
 header {
@@ -59,32 +80,57 @@ header {
 header h1 {
     font-size: 30px;
     margin-bottom: 8px;
+    color: #0f172a;
 }
 
 header p {
     color: #64748b;
+    font-size: 15px;
 }
 
-/* Pages */
+
+/* ==============================
+   PAGE NAVIGATION
+================================= */
+
+.page {
+    display: block;
+}
+
 .page.hidden {
     display: none;
 }
 
+
+/* ==============================
+   WELCOME SECTION
+================================= */
+
 .welcome {
-    background: white;
+    background: linear-gradient(120deg, #0369a1, #0284c7);
+    color: white;
     padding: 30px;
     border-radius: 12px;
-    margin-bottom: 25px;
+    margin-bottom: 30px;
 }
 
 .welcome h2 {
-    margin-bottom: 12px;
+    margin-bottom: 10px;
+    font-size: 24px;
 }
 
-/* Dashboard Cards */
+.welcome p {
+    color: #e0f2fe;
+}
+
+
+/* ==============================
+   DASHBOARD CARDS
+================================= */
+
 .cards {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px;
 }
 
@@ -92,78 +138,202 @@ header p {
     background: white;
     padding: 25px;
     border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    border: 1px solid #e2e8f0;
 }
 
 .card h3 {
     color: #64748b;
+    font-size: 15px;
     margin-bottom: 15px;
 }
 
 .card p {
-    font-size: 22px;
+    font-size: 28px;
     font-weight: bold;
+    color: #0284c7;
 }
 
-/* Database Connection Form */
+
+/* ==============================
+   FORMS
+================================= */
+
 .form-container {
     background: white;
-    max-width: 650px;
+    max-width: 600px;
     padding: 30px;
     border-radius: 12px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
 }
 
 .form-container h2 {
     margin-bottom: 25px;
 }
 
-form label {
-    display: block;
+form {
+    display: flex;
+    flex-direction: column;
+}
+
+label {
     margin-bottom: 8px;
+    margin-top: 12px;
     font-weight: bold;
+    color: #334155;
 }
 
-form input {
-    width: 100%;
+input {
     padding: 12px;
-    margin-bottom: 20px;
     border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    font-size: 15px;
+    border-radius: 7px;
+    font-size: 14px;
+    outline: none;
 }
 
-form input:focus {
-    outline: none;
+input:focus {
     border-color: #0284c7;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.1);
 }
 
 button {
+    padding: 12px 20px;
+    margin-top: 20px;
     background: #0284c7;
     color: white;
     border: none;
-    padding: 13px 22px;
-    border-radius: 6px;
-    cursor: pointer;
+    border-radius: 7px;
     font-size: 15px;
+    cursor: pointer;
+    transition: 0.3s;
 }
 
 button:hover {
     background: #0369a1;
 }
 
-#connectionMessage {
-    margin-top: 18px;
+
+/* ==============================
+   SCHEMA READER
+================================= */
+
+.schema-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
 }
 
-/* Responsive */
-@media (max-width: 768px) {
+.schema-header h2 {
+    font-size: 21px;
+}
+
+.schema-header button {
+    margin-top: 0;
+}
+
+#schemaContainer {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.schema-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    overflow-x: auto;
+}
+
+.schema-card h3 {
+    color: #0369a1;
+    margin-bottom: 15px;
+    font-size: 18px;
+}
+
+.schema-card table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.schema-card th,
+.schema-card td {
+    text-align: left;
+    padding: 11px 8px;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.schema-card th {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.schema-card tr:last-child td {
+    border-bottom: none;
+}
+
+.schema-card td {
+    color: #334155;
+}
+
+
+/* ==============================
+   OTHER PAGES
+================================= */
+
+#comparisonContainer,
+#plannerContainer,
+#historyContainer {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+}
+
+
+/* ==============================
+   RESPONSIVE DESIGN
+================================= */
+
+@media (max-width: 900px) {
+
+    .sidebar {
+        width: 210px;
+    }
+
+    .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .main-content {
+        padding: 25px;
+    }
+
+}
+
+@media (max-width: 650px) {
+
     .container {
         flex-direction: column;
     }
 
     .sidebar {
         width: 100%;
+        min-height: auto;
+    }
+
+    .sidebar h2 {
+        margin-bottom: 20px;
+    }
+
+    .sidebar nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .main-content {
@@ -173,4 +343,188 @@ button:hover {
     .cards {
         grid-template-columns: 1fr;
     }
+
+    .schema-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+}
+
+
+/* =================================
+   SCHEMA COMPARISON PAGE
+================================= */
+
+/* Hide elements and pages when required */
+.hidden {
+    display: none !important;
+}
+
+/* Schema editor container */
+.schema-editor {
+    background: #ffffff;
+    padding: 25px;
+    margin-top: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+/* Editor headings */
+.schema-editor h2 {
+    margin-bottom: 20px;
+    color: #0f172a;
+}
+
+.schema-editor h3 {
+    margin-top: 20px;
+    margin-bottom: 10px;
+    color: #1e293b;
+}
+
+/* Form groups */
+.schema-editor .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+/* Labels */
+.schema-editor label {
+    font-weight: 600;
+    color: #334155;
+}
+
+/* Input and textarea */
+.schema-editor input,
+.schema-editor textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+/* JSON editor */
+.schema-editor textarea {
+    min-height: 320px;
+    resize: vertical;
+    font-family: monospace;
+    line-height: 1.5;
+}
+
+/* Compare button */
+#compareSchemaBtn {
+    background: #0284c7;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+#compareSchemaBtn:hover {
+    background: #0369a1;
+}
+
+/* Comparison results */
+#comparisonResults {
+    margin-top: 25px;
+}
+
+#comparisonResults .schema-card {
+    background: #f1f5f9;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    border-left: 4px solid #0284c7;
+    overflow-wrap: anywhere;
+}
+
+
+/* =====================================
+   MIGRATION PLANNER PAGE
+===================================== */
+
+#planner .schema-editor {
+    background: #ffffff;
+    padding: 25px;
+    margin-top: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+#planner .schema-editor h2 {
+    color: #0f172a;
+    margin-bottom: 20px;
+}
+
+#planner .schema-editor h3 {
+    color: #1e293b;
+    margin-top: 22px;
+    margin-bottom: 12px;
+}
+
+#planner .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+#planner .form-group label {
+    font-weight: 600;
+    color: #334155;
+}
+
+#planner .form-group input,
+#planner .form-group textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+#planner .form-group textarea {
+    min-height: 320px;
+    resize: vertical;
+    font-family: monospace;
+    line-height: 1.5;
+}
+
+#generatePlanBtn {
+    background: #0284c7;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 6px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+#generatePlanBtn:hover {
+    background: #0369a1;
+}
+
+#generatePlanBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#plannerResults {
+    margin-top: 25px;
+}
+
+#plannerResults .schema-card {
+    background: #f1f5f9;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    border-left: 4px solid #0284c7;
+    overflow-wrap: anywhere;
 }

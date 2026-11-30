@@ -28,6 +28,7 @@
 
         <!-- Dashboard Page -->
         <section id="dashboard" class="page">
+
             <header>
                 <h1>Dashboard</h1>
                 <p>Zero-Downtime Schema Migration Sandbox</p>
@@ -39,50 +40,60 @@
             </div>
 
             <div class="cards">
+
                 <div class="card">
                     <h3>Database Status</h3>
-                    <p id="databaseStatus">Not Connected</p>
+                    <p id="databaseStatus">Checking...</p>
                 </div>
 
                 <div class="card">
                     <h3>Total Tables</h3>
-                    <p>0</p>
+                    <p id="totalTables">Loading...</p>
                 </div>
 
                 <div class="card">
                     <h3>Migrations</h3>
-                    <p>0</p>
+                    <p id="migrationCount">0</p>
                 </div>
+
             </div>
+
         </section>
+
 
         <!-- Database Connection Page -->
         <section id="connection" class="page hidden">
+
             <header>
                 <h1>Database Connection</h1>
                 <p>Connect your MySQL test database to ShadowBase.</p>
             </header>
 
             <div class="form-container">
+
                 <h2>MySQL Configuration</h2>
 
                 <form id="connectionForm">
 
                     <label for="host">Database Host</label>
                     <input type="text" id="host"
-                           placeholder="localhost" value="localhost" required>
+                           placeholder="localhost"
+                           value="localhost" required>
 
                     <label for="port">Port</label>
                     <input type="number" id="port"
-                           placeholder="3306" value="3306" required>
+                           placeholder="3307"
+                           value="3307" required>
 
                     <label for="database">Database Name</label>
                     <input type="text" id="database"
-                           placeholder="Enter database name" required>
+                           placeholder="shadowbase_test"
+                           value="shadowbase_test" required>
 
                     <label for="username">Username</label>
                     <input type="text" id="username"
-                           placeholder="Enter MySQL username" required>
+                           placeholder="Enter MySQL username"
+                           value="root" required>
 
                     <label for="password">Password</label>
                     <input type="password" id="password"
@@ -93,33 +104,170 @@
                 </form>
 
                 <p id="connectionMessage"></p>
+
             </div>
+
         </section>
 
-        <!-- Placeholder Pages -->
+
+        <!-- Schema Reader Page -->
         <section id="schema" class="page hidden">
-            <h1>Schema Reader</h1>
-            <p>Database tables and columns will appear here.</p>
+
+            <header>
+                <h1>Schema Reader</h1>
+                <p>Live database tables and column information.</p>
+            </header>
+
+            <div class="schema-header">
+                <h2>Database Tables</h2>
+                <button id="refreshSchema" type="button">
+                    Refresh Schema
+                </button>
+            </div>
+
+            <div id="schemaContainer">
+                <p>Loading database schema...</p>
+            </div>
+
         </section>
 
-        <section id="comparison" class="page hidden">
-            <h1>Schema Comparison</h1>
-            <p>Compare database schemas here.</p>
-        </section>
 
-        <section id="planner" class="page hidden">
-            <h1>Migration Planner</h1>
-            <p>Migration plans will appear here.</p>
-        </section>
+        
+<!-- Schema Comparison Page -->
+<section id="comparison" class="page hidden">
 
+    <header>
+        <h1>Schema Comparison</h1>
+        <p>Compare your current database schema with a target schema.</p>
+    </header>
+
+    <div class="schema-editor">
+
+        <h2>Target Schema Configuration</h2>
+
+        <div class="form-group">
+            <label for="targetSchemaName">Schema Name</label>
+            <input
+                type="text"
+                id="targetSchemaName"
+                value="shadowbase_test"
+                placeholder="Enter schema name"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="targetSchemaJson">Target Schema JSON</label>
+            <textarea
+                id="targetSchemaJson"
+                rows="20"
+                placeholder="Enter target schema JSON"
+            ></textarea>
+        </div>
+
+        <button type="button" id="compareSchemaBtn">
+            Compare Schema
+        </button>
+
+        <p id="comparisonMessage"></p>
+
+    </div>
+
+    <div id="comparisonResults" class="schema-editor hidden">
+
+        <h2>Comparison Results</h2>
+
+        <h3>Schema Differences</h3>
+        <div id="differencesContainer"></div>
+
+        <h3>Migration Plan</h3>
+        <div id="migrationPlanContainer"></div>
+
+        <h3>Validation Errors</h3>
+        <div id="validationErrorsContainer"></div>
+
+    </div>
+
+</section>
+
+
+
+       
+<!-- Migration Planner Page -->
+<section id="planner" class="page hidden">
+
+    <header>
+        <h1>Migration Planner</h1>
+        <p>Generate and validate database migration plans.</p>
+    </header>
+
+    <div class="schema-editor">
+
+        <h2>Migration Configuration</h2>
+
+        <div class="form-group">
+            <label for="plannerSchemaName">Schema Name</label>
+            <input
+                type="text"
+                id="plannerSchemaName"
+                value="shadowbase_test"
+                placeholder="Enter schema name"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="plannerSchemaJson">Target Schema JSON</label>
+            <textarea
+                id="plannerSchemaJson"
+                rows="20"
+                placeholder="Enter target schema JSON"
+            ></textarea>
+        </div>
+
+        <button type="button" id="generatePlanBtn">
+            Generate Migration Plan
+        </button>
+
+        <p id="plannerMessage"></p>
+
+    </div>
+
+    <div id="plannerResults" class="schema-editor hidden">
+
+        <h2>Migration Plan Results</h2>
+
+        <h3>Schema Differences</h3>
+        <div id="plannerDifferences"></div>
+
+        <h3>Generated Migration SQL</h3>
+        <div id="plannerSql"></div>
+
+        <h3>Validation Errors</h3>
+        <div id="plannerErrors"></div>
+
+    </div>
+
+</section>
+
+
+        <!-- Migration History Page -->
         <section id="history" class="page hidden">
-            <h1>Migration History</h1>
-            <p>Previous migration records will appear here.</p>
+
+            <header>
+                <h1>Migration History</h1>
+                <p>View previous migration activities.</p>
+            </header>
+
+            <div id="historyContainer">
+                <p>Migration history will appear here.</p>
+            </div>
+
         </section>
 
-    </main> 
+    </main>
+
 </div>
 
 <script src="script.js"></script>
+
 </body>
 </html>

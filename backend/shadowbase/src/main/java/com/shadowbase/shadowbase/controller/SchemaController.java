@@ -26,6 +26,8 @@ import com.shadowbase.shadowbase.service.MigrationPlanService;
 import com.shadowbase.shadowbase.service.MigrationValidationService;
 import com.shadowbase.shadowbase.service.MigrationSimulationService;
 import com.shadowbase.shadowbase.service.RollbackService;
+import com.shadowbase.shadowbase.service.MigrationHistoryService;
+import com.shadowbase.shadowbase.service.MigrationSchemaReaderService;
 
 @RestController
 public class SchemaController {
@@ -36,6 +38,8 @@ public class SchemaController {
     private final MigrationValidationService validationService;
     private final MigrationSimulationService simulationService;
     private final RollbackService rollbackService;
+    private final MigrationHistoryService historyService;
+    private final MigrationSchemaReaderService migrationSchemaReaderService;
 
     public SchemaController(
             SchemaReaderService schemaReaderService,
@@ -43,7 +47,9 @@ public class SchemaController {
             MigrationPlanService planService,
             MigrationValidationService validationService,
             MigrationSimulationService simulationService,
-            RollbackService rollbackService) {
+            RollbackService rollbackService,
+            MigrationHistoryService historyService,
+            MigrationSchemaReaderService migrationSchemaReaderService) {
 
         this.schemaReaderService = schemaReaderService;
         this.comparisonService = comparisonService;
@@ -51,8 +57,11 @@ public class SchemaController {
         this.validationService = validationService;
         this.simulationService = simulationService;
         this.rollbackService = rollbackService;
+        this.historyService = historyService;
+        this.migrationSchemaReaderService = migrationSchemaReaderService;
     }
 
+    // Read tables from primary database
     @GetMapping("/api/schema/tables")
     public List<TableInfo> getTables() {
 
@@ -63,11 +72,13 @@ public class SchemaController {
 
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
-                    "Unable to read database schema."
+                    "Unable to read database schema.",
+                    e
             );
         }
     }
 
+    // Compare table names
     @PostMapping("/api/schema/compare/tables")
     public Map<String, Object> compareTables(
             @RequestBody SchemaDefinition schema) {
@@ -109,6 +120,7 @@ public class SchemaController {
         }
     }
 
+    // Compare complete schema
     @PostMapping("/api/schema/compare")
     public Map<String, Object> compareFullSchema(
             @RequestBody TargetSchemaDTO targetSchema) {
@@ -151,6 +163,7 @@ public class SchemaController {
         }
     }
 
+    // Generate migration plan
     @PostMapping("/api/migrations/plan")
     public Map<String, Object> generateMigrationPlan(
             @RequestBody TargetSchemaDTO targetSchema) {
@@ -191,7 +204,7 @@ public class SchemaController {
         }
     }
 
-    // Run migration simulation on isolated test database
+    // Execute migration simulation on isolated test database
     @PostMapping("/api/migrations/simulate")
     public MigrationExecutionResult simulateMigration(
             @RequestBody MigrationSimulationRequest request) {
@@ -205,5 +218,41 @@ public class SchemaController {
             @RequestBody RollbackRequest request) {
 
         return rollbackService.rollback(request);
+    }
+
+    // Read schema from isolated migration database
+    @GetMapping("/api/migrations/schema/tables")
+    public List<TableInfo> getMigrationDatabaseTables() {
+
+        try {
+
+            return migrationSchemaReaderService.getTables();
+
+        } catch (Exception e) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Unable to read migration database schema.",
+                    e
+            );
+        }
+    }
+
+    // Get migration and rollback history
+    @GetMapping("/api/migrations/history")
+    public List<Map<String, Object>> getMigrationHistory() {
+
+        try {
+
+            return historyService.getAllHistory();
+
+        } catch (Exception e) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Unable to fetch migration history.",
+                    e
+            );
+        }
     }
 }

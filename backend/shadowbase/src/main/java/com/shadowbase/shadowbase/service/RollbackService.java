@@ -10,7 +10,6 @@ import java.util.regex.Pattern;
 import org.springframework.stereotype.Service;
 
 import com.shadowbase.shadowbase.schema.MigrationExecutionResult;
-import com.shadowbase.shadowbase.schema.MigrationSimulationRequest;
 import com.shadowbase.shadowbase.schema.RollbackRequest;
 import com.shadowbase.shadowbase.schema.SchemaDifference;
 import com.shadowbase.shadowbase.schema.TableInfo;
@@ -20,6 +19,7 @@ public class RollbackService {
 
     private final MigrationExecutionService executionService;
     private final MigrationSchemaReaderService schemaReaderService;
+    private final MigrationHistoryService historyService;
 
     private List<String> rollbackStatements = new ArrayList<>();
 
@@ -31,10 +31,12 @@ public class RollbackService {
 
     public RollbackService(
             MigrationExecutionService executionService,
-            MigrationSchemaReaderService schemaReaderService) {
+            MigrationSchemaReaderService schemaReaderService,
+            MigrationHistoryService historyService) {
 
         this.executionService = executionService;
         this.schemaReaderService = schemaReaderService;
+        this.historyService = historyService;
     }
 
     // Store rollback statements after successful migration
@@ -80,103 +82,127 @@ public class RollbackService {
 
         LocalDateTime startTime = LocalDateTime.now();
 
+        MigrationExecutionResult result;
+
         if (request == null || !request.isApproved()) {
-            return createFailedResult(
+
+            result = createFailedResult(
                     startTime,
                     "Rollback blocked. Explicit approval is required."
             );
-        }
 
-        if (rollbackStatements.isEmpty()) {
-            return createFailedResult(
+        } else if (rollbackStatements.isEmpty()) {
+
+            result = createFailedResult(
                     startTime,
                     "No supported rollback operation is available."
             );
-        }
 
-        List<String> statements =
-                new ArrayList<>(rollbackStatements);
+        } else {
 
-        MigrationExecutionResult result =
-                executionService.executeRollback(statements);
+            List<String> statements =
+                    new ArrayList<>(rollbackStatements);
 
-        if (!"SUCCESS".equals(result.getStatus())) {
-            return result;
-        }
+            result = executionService.executeRollback(statements);
 
-        try {
+            if ("SUCCESS".equals(result.getStatus())) {
 
-            List<TableInfo> currentSchema =
-                    schemaReaderService.getTables();
+                try {
 
-            boolean verified = true;
+                    List<TableInfo> currentSchema =
+                            schemaReaderService.getTables();
 
-            for (String sql : statements) {
+                    boolean verified = true;
 
-                Matcher matcher =
-                        DROP_COLUMN_PATTERN.matcher(sql);
+                    for (String sql : statements) {
 
-                if (!matcher.matches()) {
-                    verified = false;
-                    break;
-                }
+                        Matcher matcher =
+                                DROP_COLUMN_PATTERN.matcher(sql);
 
-                String tableName = matcher.group(1);
-                String columnName = matcher.group(2);
-
-                for (TableInfo table : currentSchema) {
-
-                    if (table.getTableName()
-                            .equalsIgnoreCase(tableName)) {
-
-                        boolean columnExists =
-                                table.getColumns().stream()
-                                .anyMatch(column ->
-                                    column.getColumnName()
-                                    .equalsIgnoreCase(columnName)
-                                );
-
-                        if (columnExists) {
+                        if (!matcher.matches()) {
                             verified = false;
+                            break;
+                        }
+
+                        String tableName = matcher.group(1);
+                        String columnName = matcher.group(2);
+
+                        for (TableInfo table : currentSchema) {
+
+                            if (table.getTableName()
+                                    .equalsIgnoreCase(tableName)) {
+
+                                boolean columnExists =
+                                        table.getColumns().stream()
+                                        .anyMatch(column ->
+                                            column.getColumnName()
+                                            .equalsIgnoreCase(columnName)
+                                        );
+
+                                if (columnExists) {
+                                    verified = false;
+                                }
+                            }
                         }
                     }
+
+                    result.setSchemaVerified(verified);
+
+                    if (verified) {
+
+                        result.setVerificationMessage(
+                                "Rollback completed. Added columns were removed successfully."
+                        );
+
+                        clearRollback();
+
+                    } else {
+
+                        result.setStatus("FAILED");
+                        result.setErrorMessage(
+                                "Rollback schema verification failed."
+                        );
+
+                        result.setVerificationMessage(
+                                "One or more columns still exist after rollback."
+                        );
+                    }
+
+                } catch (Exception e) {
+
+                    result.setStatus("FAILED");
+                    result.setErrorMessage(e.getMessage());
+                    result.setSchemaVerified(false);
+                    result.setVerificationMessage(
+                            "Unable to verify rollback schema."
+                    );
                 }
             }
-
-            result.setSchemaVerified(verified);
-
-            if (verified) {
-
-                result.setVerificationMessage(
-                        "Rollback completed. Added columns were removed successfully."
-                );
-
-                clearRollback();
-
-            } else {
-
-                result.setStatus("FAILED");
-                result.setErrorMessage(
-                        "Rollback schema verification failed."
-                );
-
-                result.setVerificationMessage(
-                        "One or more columns still exist after rollback."
-                );
-            }
-
-        } catch (Exception e) {
-
-            result.setStatus("FAILED");
-            result.setErrorMessage(e.getMessage());
-            result.setSchemaVerified(false);
-            result.setVerificationMessage(
-                    "Unable to verify rollback schema."
-            );
-
         }
 
         result.setEndTime(LocalDateTime.now());
+
+        // Save rollback result in migration history
+        try {
+
+            historyService.saveHistory("ROLLBACK", result);
+
+        } catch (Exception historyException) {
+
+            String message = "Rollback history could not be saved: "
+                    + historyException.getMessage();
+
+            if (result.getVerificationMessage() == null) {
+
+                result.setVerificationMessage(message);
+
+            } else {
+
+                result.setVerificationMessage(
+                        result.getVerificationMessage() + " " + message
+                );
+            }
+        }
 
         return result;
     }
