@@ -32,3 +32,7 @@ build/
 ### VS Code ###
 .vscode/
 application-docker.properties
+backend/shadowbase/application-log.txt
+backend/shadowbase/startup-log.txt
+application-log.txt
+startup-log.txt
