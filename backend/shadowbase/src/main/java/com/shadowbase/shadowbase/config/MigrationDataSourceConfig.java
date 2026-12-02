@@ -12,6 +12,7 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 @Configuration
 public class MigrationDataSourceConfig {
 
+    // Local MySQL - Source Database
     @Primary
     @Bean(name = "dataSource")
     public DataSource sourceDataSource(
@@ -22,11 +23,12 @@ public class MigrationDataSourceConfig {
         return createDataSource(url, username, password);
     }
 
+    // Docker MySQL - Migration Test Database
     @Bean(name = "migrationDataSource")
     public DataSource migrationDataSource(
             @Value("${shadowbase.migration.datasource.url}") String url,
-            @Value("${spring.datasource.username}") String username,
-            @Value("${spring.datasource.password}") String password) {
+            @Value("${shadowbase.migration.datasource.username}") String username,
+            @Value("${shadowbase.migration.datasource.password}") String password) {
 
         if (!url.endsWith("/shadowbase_migration_test")) {
             throw new IllegalStateException(

@@ -1,52 +1,24 @@
 
 package com.shadowbase.shadowbase.service;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
+import java.util.UUID;
 
-import jakarta.annotation.PostConstruct;
-
-import javax.sql.DataSource;
-
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
+import com.shadowbase.shadowbase.entity.MigrationHistory;
+import com.shadowbase.shadowbase.repository.MigrationHistoryRepository;
 import com.shadowbase.shadowbase.schema.MigrationExecutionResult;
 
 @Service
 public class MigrationHistoryService {
 
-    private final JdbcTemplate jdbcTemplate;
+    private final MigrationHistoryRepository historyRepository;
 
     public MigrationHistoryService(
-            @Qualifier("migrationDataSource")
-            DataSource migrationDataSource) {
+            MigrationHistoryRepository historyRepository) {
 
-        this.jdbcTemplate = new JdbcTemplate(migrationDataSource);
-    }
-
-    // Automatically create migration history table
-    @PostConstruct
-    public void createHistoryTable() {
-
-        String sql = """
-                CREATE TABLE IF NOT EXISTS migration_history (
-                    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-                    migration_type VARCHAR(50) NOT NULL,
-                    start_time DATETIME(6),
-                    end_time DATETIME(6),
-                    status VARCHAR(20),
-                    error_message TEXT,
-                    executed_statements LONGTEXT,
-                    schema_verified BOOLEAN,
-                    verification_message TEXT,
-                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                )
-                """;
-
-        jdbcTemplate.execute(sql);
+        this.historyRepository = historyRepository;
     }
 
     // Save migration execution result
@@ -66,44 +38,33 @@ public class MigrationHistoryService {
                 ? ""
                 : String.join("\n", statements);
 
-        String sql = """
-                INSERT INTO migration_history (
-                    migration_type,
-                    start_time,
-                    end_time,
-                    status,
-                    error_message,
-                    executed_statements,
-                    schema_verified,
-                    verification_message
-                )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                """;
+        MigrationHistory history = new MigrationHistory();
 
-        jdbcTemplate.update(
-                sql,
-                migrationType,
-                result.getStartTime(),
-                result.getEndTime(),
-                result.getStatus(),
-                result.getErrorMessage(),
-                executedSql,
-                result.isSchemaVerified(),
-                result.getVerificationMessage()
-        );
+        history.setMigrationId(UUID.randomUUID().toString());
+        history.setDescription(migrationType);
+        history.setSqlSummary(executedSql);
+        history.setStatus(result.getStatus());
+        history.setStartTime(result.getStartTime());
+        history.setEndTime(result.getEndTime());
+
+        historyRepository.save(history);
     }
 
     // Retrieve all migration history records
-    public List<Map<String, Object>> getAllHistory() {
+    public List<MigrationHistory> getAllHistory() {
 
-        String sql = """
-                SELECT *
-                FROM migration_history
-                ORDER BY id DESC
-                """;
-
-        return new ArrayList<>(
-                jdbcTemplate.queryForList(sql)
+        return historyRepository.findAll(
+                org.springframework.data.domain.Sort
+                        .by(org.springframework.data.domain.Sort.Direction.DESC, "id")
         );
+    }
+
+    // Retrieve one migration history record
+    public MigrationHistory getHistoryById(Long id) {
+
+        return historyRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Migration history record not found: " + id
+                ));
     }
 }

@@ -7,10 +7,13 @@ import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+
+import com.shadowbase.shadowbase.entity.MigrationHistory;
 
 import com.shadowbase.shadowbase.schema.SchemaDefinition;
 import com.shadowbase.shadowbase.schema.SchemaDifference;
@@ -238,9 +241,9 @@ public class SchemaController {
         }
     }
 
-    // Get migration and rollback history
+    // Get all migration and rollback history
     @GetMapping("/api/migrations/history")
-    public List<Map<String, Object>> getMigrationHistory() {
+    public List<MigrationHistory> getMigrationHistory() {
 
         try {
 
@@ -251,6 +254,33 @@ public class SchemaController {
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
                     "Unable to fetch migration history.",
+                    e
+            );
+        }
+    }
+
+    // Get one migration history record by ID
+    @GetMapping("/api/migrations/history/{id}")
+    public MigrationHistory getMigrationHistoryById(
+            @PathVariable Long id) {
+
+        try {
+
+            return historyService.getHistoryById(id);
+
+        } catch (IllegalArgumentException e) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    e.getMessage(),
+                    e
+            );
+
+        } catch (Exception e) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Unable to fetch migration history record.",
                     e
             );
         }
