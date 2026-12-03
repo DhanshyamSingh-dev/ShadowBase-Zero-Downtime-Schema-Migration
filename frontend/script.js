@@ -1,5 +1,4 @@
-
-const API_BASE_URL = "http://localhost:8080";
+ const API_BASE_URL = "http://localhost:8080";
 
 
 // =====================================
@@ -213,8 +212,6 @@ if (refreshButton) {
     refreshButton.addEventListener("click", loadSchema);
 
 }
-
-
 // =====================================
 // DATABASE CONNECTION FORM
 // =====================================
@@ -446,8 +443,6 @@ if (compareSchemaBtn) {
     });
 
 }
-
-
 // =====================================
 // MIGRATION PLANNER FUNCTIONALITY
 // =====================================
@@ -617,11 +612,10 @@ if (generatePlanBtn) {
     });
 
 }
-
-
 // =====================================
 // MIGRATION HISTORY FUNCTIONALITY
 // =====================================
+
 
 // Format date and time
 function formatHistoryDate(dateValue) {
@@ -632,7 +626,7 @@ function formatHistoryDate(dateValue) {
 
     const date = new Date(dateValue);
 
-    if (isNaN(date.getTime())) {
+    if (Number.isNaN(date.getTime())) {
         return String(dateValue);
     }
 
@@ -641,29 +635,89 @@ function formatHistoryDate(dateValue) {
 }
 
 
-// Create a history information row
-function createHistoryInfo(label, value) {
+// Create history detail
+function createHistoryDetail(label, value, extraClass = "") {
 
-    const row = document.createElement("p");
+    const detail = document.createElement("div");
+    detail.className = "history-detail";
 
-    const strong = document.createElement("strong");
-    strong.textContent = `${label}: `;
+    const labelElement = document.createElement("label");
+    labelElement.textContent = label;
 
-    const span = document.createElement("span");
-    span.textContent =
+    const valueElement = document.createElement("p");
+
+    valueElement.textContent =
         value === null || value === undefined || value === ""
             ? "Not available"
             : String(value);
 
-    row.appendChild(strong);
-    row.appendChild(span);
+    if (extraClass) {
+        valueElement.classList.add(extraClass);
+    }
 
-    return row;
+    detail.appendChild(labelElement);
+    detail.appendChild(valueElement);
+
+    return detail;
 
 }
 
 
-// Load migration history from backend
+// Copy Migration ID
+async function copyHistoryId(migrationId, button) {
+
+    if (!migrationId) {
+        return;
+    }
+
+    try {
+
+        await navigator.clipboard.writeText(migrationId);
+        button.textContent = "Copied!";
+
+    } catch (error) {
+
+        const temporaryInput = document.createElement("textarea");
+
+        temporaryInput.value = migrationId;
+        temporaryInput.style.position = "fixed";
+        temporaryInput.style.opacity = "0";
+
+        document.body.appendChild(temporaryInput);
+
+        temporaryInput.select();
+
+        try {
+
+            const copied = document.execCommand("copy");
+
+            button.textContent = copied
+                ? "Copied!"
+                : "Copy failed";
+
+        } catch (copyError) {
+
+            button.textContent = "Copy failed";
+
+        } finally {
+
+            temporaryInput.remove();
+
+        }
+
+    }
+
+    window.setTimeout(() => {
+        button.textContent = "Copy ID";
+    }, 1800);
+
+}
+
+
+// =====================================
+// LOAD MIGRATION HISTORY
+// =====================================
+
 async function loadHistory() {
 
     const historyContainer =
@@ -675,10 +729,12 @@ async function loadHistory() {
 
     historyContainer.replaceChildren();
 
-    const heading = document.createElement("p");
-    heading.textContent = "Loading migration history...";
+    const loadingMessage = document.createElement("p");
 
-    historyContainer.appendChild(heading);
+    loadingMessage.textContent =
+        "Loading migration history...";
+
+    historyContainer.appendChild(loadingMessage);
 
     try {
 
@@ -696,7 +752,11 @@ async function loadHistory() {
             throw new Error("Invalid migration history response.");
         }
 
-        // Update dashboard migration count
+
+        // =====================================
+        // CALCULATE COUNTERS
+        // =====================================
+
         const migrationCount =
             document.getElementById("migrationCount");
 
@@ -704,171 +764,319 @@ async function loadHistory() {
             migrationCount.textContent = history.length;
         }
 
+        const successfulCount = history.filter(record =>
+            String(record.status || "").toUpperCase() === "SUCCESS"
+        ).length;
+
+        const failedCount = history.filter(record =>
+            String(record.status || "").toUpperCase() === "FAILED"
+        ).length;
+
+
         historyContainer.replaceChildren();
 
-        // History heading and refresh button
+
+        // =====================================
+        // SUMMARY COUNTER SECTION
+        // =====================================
+
+        const stats = document.createElement("div");
+
+        stats.className = "history-stats";
+
+        const statItems = [
+
+            {
+                label: "Total Records",
+                count: history.length,
+                type: "total",
+                note: "All migration runs"
+            },
+
+            {
+                label: "Successful",
+                count: successfulCount,
+                type: "success",
+                note: "Completed successfully"
+            },
+
+            {
+                label: "Failed",
+                count: failedCount,
+                type: "failed",
+                note: "Runs marked as failed"
+            }
+
+        ];
+
+
+        statItems.forEach(item => {
+
+            const card = document.createElement("div");
+
+            card.className = "history-stat-card";
+
+
+            const counter = document.createElement("div");
+
+            counter.className =
+                `history-counter ${item.type}`;
+
+
+            const innerCounter = document.createElement("div");
+
+            innerCounter.className =
+                "history-counter-inner";
+
+            innerCounter.textContent = item.count;
+
+            counter.appendChild(innerCounter);
+
+
+            const info = document.createElement("div");
+
+            info.className = "history-stat-info";
+
+
+            const title = document.createElement("h3");
+
+            title.textContent = item.label;
+
+
+            const note = document.createElement("p");
+
+            note.textContent = item.note;
+
+
+            info.appendChild(title);
+            info.appendChild(note);
+
+            card.appendChild(counter);
+            card.appendChild(info);
+
+            stats.appendChild(card);
+
+        });
+
+
+        historyContainer.appendChild(stats);
+
+
+        // =====================================
+        // HISTORY TOOLBAR
+        // =====================================
+
         const toolbar = document.createElement("div");
-        toolbar.className = "schema-header";
 
-        const title = document.createElement("h2");
-        title.textContent = `Total Records: ${history.length}`;
+        toolbar.className = "history-toolbar";
 
-        const refreshHistoryButton = document.createElement("button");
-        refreshHistoryButton.type = "button";
-        refreshHistoryButton.textContent = "Refresh History";
 
-        refreshHistoryButton.addEventListener("click", loadHistory);
+        const heading = document.createElement("h2");
 
-        toolbar.appendChild(title);
-        toolbar.appendChild(refreshHistoryButton);
+        heading.textContent = "Migration Records";
+
+
+        const refreshButton = document.createElement("button");
+
+        refreshButton.type = "button";
+
+        refreshButton.textContent = "Refresh History";
+
+        refreshButton.addEventListener("click", loadHistory);
+
+
+        toolbar.appendChild(heading);
+        toolbar.appendChild(refreshButton);
 
         historyContainer.appendChild(toolbar);
 
-        // Empty history message
+
+        // =====================================
+        // EMPTY HISTORY
+        // =====================================
+
         if (history.length === 0) {
 
             const emptyMessage = document.createElement("div");
-            emptyMessage.className = "schema-card";
+
+            emptyMessage.className = "history-record-card";
+
             emptyMessage.textContent =
-                "No migration history found. Migration records will appear here after execution or rollback.";
+                "No migration history found. Migration records will appear here after execution.";
 
             historyContainer.appendChild(emptyMessage);
 
             return;
+
         }
 
-        // Display each history record
+
+        // =====================================
+        // DISPLAY MIGRATION RECORDS
+        // =====================================
+
         history.forEach((record, index) => {
 
-            const card = document.createElement("div");
-            card.className = "schema-card";
+            const status =
+                String(record.status || "UNKNOWN").toUpperCase();
+
+            const isSuccess = status === "SUCCESS";
+
+            const isFailed = status === "FAILED";
+
+
+            const card = document.createElement("article");
+
+            card.className = "history-record-card";
+
+
+            if (isSuccess) {
+                card.classList.add("is-success");
+            }
+
+            if (isFailed) {
+                card.classList.add("is-failed");
+            }
+
+
+            // Record Header
+            const recordHeader = document.createElement("div");
+
+            recordHeader.className = "history-record-header";
+
 
             const recordTitle = document.createElement("h3");
 
-            const migrationType =
-                record.migration_type || record.migrationType || "MIGRATION";
-
-            const status =
-                record.status || "UNKNOWN";
+            const description =
+                record.description || "MIGRATION";
 
             recordTitle.textContent =
-                `#${record.id || index + 1} - ${migrationType}`;
+                `#${record.id ?? index + 1} - ${description}`;
 
-            card.appendChild(recordTitle);
 
-            // Status
-            const statusElement = createHistoryInfo(
-                "Status",
-                status
+            // Status Badge
+            const statusBadge = document.createElement("span");
+
+            statusBadge.className =
+                `history-status ${isSuccess ? "success" : isFailed ? "failed" : ""}`;
+
+            statusBadge.textContent = status;
+
+
+            recordHeader.appendChild(recordTitle);
+            recordHeader.appendChild(statusBadge);
+
+            card.appendChild(recordHeader);
+
+
+            // =====================================
+            // MIGRATION UUID
+            // =====================================
+
+            const migrationId = record.migrationId || "";
+
+            const idDetail = createHistoryDetail(
+                "Migration ID",
+                migrationId || "Not available",
+                "history-uuid"
             );
 
-            const statusText = statusElement.querySelector("span");
 
-            if (status.toUpperCase() === "SUCCESS") {
-                statusText.style.color = "#16a34a";
-                statusText.style.fontWeight = "bold";
-            } else {
-                statusText.style.color = "#dc2626";
-                statusText.style.fontWeight = "bold";
+            if (migrationId) {
+
+                const copyButton = document.createElement("button");
+
+                copyButton.type = "button";
+
+                copyButton.textContent = "Copy ID";
+
+                copyButton.style.marginTop = "10px";
+
+                copyButton.addEventListener("click", () => {
+
+                    copyHistoryId(migrationId, copyButton);
+
+                });
+
+                idDetail.appendChild(copyButton);
+
             }
 
-            card.appendChild(statusElement);
 
-            // Date and time
-            card.appendChild(
-                createHistoryInfo(
+            card.appendChild(idDetail);
+
+
+            // =====================================
+            // MIGRATION DETAILS
+            // =====================================
+
+            const details = document.createElement("div");
+
+            details.className = "history-details";
+
+
+            details.appendChild(
+                createHistoryDetail(
+                    "Description",
+                    description
+                )
+            );
+
+
+            details.appendChild(
+                createHistoryDetail(
                     "Start Time",
-                    formatHistoryDate(
-                        record.start_time || record.startTime
-                    )
+                    formatHistoryDate(record.startTime)
                 )
             );
 
-            card.appendChild(
-                createHistoryInfo(
+
+            details.appendChild(
+                createHistoryDetail(
                     "End Time",
-                    formatHistoryDate(
-                        record.end_time || record.endTime
-                    )
+                    formatHistoryDate(record.endTime)
                 )
             );
 
-            card.appendChild(
-                createHistoryInfo(
+
+            details.appendChild(
+                createHistoryDetail(
                     "Created At",
-                    formatHistoryDate(
-                        record.created_at || record.createdAt
-                    )
+                    formatHistoryDate(record.createdAt)
                 )
             );
 
-            // Schema verification
-            const verified =
-                record.schema_verified !== undefined
-                    ? record.schema_verified
-                    : record.schemaVerified;
 
-            card.appendChild(
-                createHistoryInfo(
-                    "Schema Verified",
-                    verified === true ? "YES" :
-                    verified === false ? "NO" : "Not available"
-                )
-            );
+            card.appendChild(details);
 
-            // Error message
-            const errorMessage =
-                record.error_message || record.errorMessage;
 
-            if (errorMessage) {
+            // =====================================
+            // SQL SUMMARY
+            // =====================================
 
-                const errorElement = createHistoryInfo(
-                    "Error",
-                    errorMessage
-                );
+            const sqlSection = document.createElement("div");
 
-                errorElement.style.color = "#dc2626";
+            sqlSection.className = "history-sql";
 
-                card.appendChild(errorElement);
-            }
-
-            // Verification message
-            const verificationMessage =
-                record.verification_message ||
-                record.verificationMessage;
-
-            if (verificationMessage) {
-
-                card.appendChild(
-                    createHistoryInfo(
-                        "Verification",
-                        verificationMessage
-                    )
-                );
-            }
-
-            // Executed SQL statements
-            const executedStatements =
-                record.executed_statements ||
-                record.executedStatements;
 
             const sqlHeading = document.createElement("h4");
-            sqlHeading.textContent = "Executed SQL Statements";
 
-            card.appendChild(sqlHeading);
+            sqlHeading.textContent = "SQL Summary";
+
 
             const sqlBlock = document.createElement("pre");
 
-            sqlBlock.style.whiteSpace = "pre-wrap";
-            sqlBlock.style.overflowWrap = "anywhere";
-            sqlBlock.style.padding = "12px";
-            sqlBlock.style.borderRadius = "6px";
-            sqlBlock.style.background = "#f1f5f9";
-
             sqlBlock.textContent =
-                executedStatements || "No SQL statements recorded.";
+                record.sqlSummary ||
+                "No SQL statements recorded for this migration.";
 
-            card.appendChild(sqlBlock);
+
+            sqlSection.appendChild(sqlHeading);
+
+            sqlSection.appendChild(sqlBlock);
+
+            card.appendChild(sqlSection);
+
 
             historyContainer.appendChild(card);
 
@@ -882,6 +1090,7 @@ async function loadHistory() {
 
         historyContainer.replaceChildren();
 
+
         const errorMessage = document.createElement("p");
 
         errorMessage.textContent =
@@ -889,12 +1098,18 @@ async function loadHistory() {
 
         errorMessage.style.color = "#dc2626";
 
+
         const retryButton = document.createElement("button");
+
         retryButton.type = "button";
+
         retryButton.textContent = "Try Again";
+
         retryButton.addEventListener("click", loadHistory);
 
+
         historyContainer.appendChild(errorMessage);
+
         historyContainer.appendChild(retryButton);
 
     }
@@ -903,7 +1118,7 @@ async function loadHistory() {
 
 
 // =====================================
-// INITIAL MIGRATION HISTORY COUNT
+// INITIAL MIGRATION HISTORY LOAD
 // =====================================
 
 loadHistory();

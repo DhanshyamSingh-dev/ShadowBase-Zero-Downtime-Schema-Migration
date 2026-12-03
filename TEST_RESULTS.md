@@ -1,13 +1,13 @@
-
 # ShadowBase – API Test Results
 
 ## 1. Testing Overview
 
-This document contains the test results of ShadowBase database schema comparison, migration planning, migration execution, and rollback APIs.
+This document contains the test results of ShadowBase database schema comparison, migration planning, migration execution, rollback, and migration history APIs.
 
 **Databases:**
 - shadowbase_test
 - shadowbase_migration_test
+- shadowbase_empty_test
 
 **Testing Tool:** Postman
 
@@ -48,7 +48,7 @@ This document contains the test results of ShadowBase database schema comparison
 
 - Database: shadowbase_test
 - Expected Result: No differences or migration SQL should be generated.
-- Actual Result: Empty migrationPlan, differences and validationErrors arrays returned.
+- Actual Result: Empty migrationPlan, differences, and validationErrors arrays returned.
 - HTTP Status: 200 OK
 - Result: PASS
 
@@ -113,7 +113,80 @@ This document contains the test results of ShadowBase database schema comparison
 - Actual Result: ALTER TABLE DROP COLUMN executed successfully. Schema verification confirmed that the added column was removed.
 - Result: PASS
 
-## 5. Week 3 Test Summary
+## 5. Week 3 – Day 20–21 Testing
+
+### Test Case 1: Migration History Persistence
+
+- Database: shadowbase_migration_test
+- Expected Result: Migration execution details should be saved in the migration_history table.
+- Actual Result: Migration history records were saved and retrieved successfully.
+- Result: PASS
+
+### Test Case 2: Retrieve All Migration History
+
+- Expected Result: API should return all migration history records.
+- Actual Result: Migration history records were returned successfully.
+- Result: PASS
+
+### Test Case 3: Retrieve Migration History by ID
+
+- Expected Result: API should return an individual migration record for a valid ID.
+- Actual Result: Existing migration record was retrieved successfully.
+- Result: PASS
+
+### Test Case 4: Nonexistent Migration History ID
+
+- Expected Result: API should return HTTP 404 for a nonexistent migration record.
+- Actual Result: HTTP 404 Not Found was returned.
+- Result: PASS
+
+### Test Case 5: Failed Migration History
+
+- Expected Result: Failed migration execution should be recorded in migration history.
+- Actual Result: Failed migration records were saved successfully.
+- Result: PASS
+
+### Test Case 6: Successful Migration History
+
+- Expected Result: Successful migration execution should be recorded in migration history.
+- Actual Result: Successful migration record was saved and displayed in the frontend.
+- Result: PASS
+
+### Test Case 7: Migration Planner Database Selection
+
+- Expected Result: Migration Planner should read the isolated migration database schema.
+- Actual Result: Planner was corrected to use MigrationSchemaReaderService. Only the intended ADD_COLUMN difference was generated.
+- Result: PASS
+
+### Test Case 8: Final Approved Migration Execution
+
+- Endpoint: POST /api/migrations/simulate
+- Database: shadowbase_migration_test
+- Table: products
+- New Column: test_final_column
+- Data Type: VARCHAR(100)
+- Approval: true
+- Expected Result: Approved migration should execute successfully and verify the target schema.
+- Actual Result: ALTER TABLE ADD COLUMN executed successfully. API returned SUCCESS, schemaVerified=true, and errorMessage=null.
+- Result: PASS
+
+### Test Case 9: Final Database Schema Verification
+
+- Endpoint: GET /api/migrations/schema/tables
+- Database: shadowbase_migration_test
+- Table: products
+- Column: test_final_column
+- Expected Result: Newly added column should appear in the database schema.
+- Actual Result: test_final_column was returned with VARCHAR(100) and nullable=true.
+- Result: PASS
+
+### Test Case 10: Frontend Migration History Verification
+
+- Expected Result: Frontend should display migration records, status counters, timestamps, UUID copy functionality, and SQL summaries.
+- Actual Result: Migration History UI and counters were verified successfully.
+- Result: PASS
+
+## 6. Week 3 Test Summary
 
 | Test Case | Result |
 |---|---|
@@ -127,22 +200,53 @@ This document contains the test results of ShadowBase database schema comparison
 **Passed:** 5  
 **Failed:** 0
 
-## 6. Safety Verification
+## 7. Day 20–21 Test Summary
+
+| Test Case | Result |
+|---|---|
+| Migration History Persistence | PASS |
+| Retrieve All Migration History | PASS |
+| Retrieve Migration History by ID | PASS |
+| Nonexistent History ID | PASS |
+| Failed Migration History | PASS |
+| Successful Migration History | PASS |
+| Migration Planner Database Selection | PASS |
+| Final Approved Migration Execution | PASS |
+| Final Database Schema Verification | PASS |
+| Frontend Migration History Verification | PASS |
+
+**Total Test Cases:** 10  
+**Passed:** 10  
+**Failed:** 0
+
+## 8. Safety Verification
 
 - Migration execution is restricted to the isolated migration test database.
 - Explicit approval is required before migration execution.
 - Explicit approval is required before rollback execution.
+- SQL statements are validated before execution.
 - Migration execution results include start time, end time, status, and error information.
 - Schema verification is performed after migration execution.
-- Rollback is currently supported for successful ADD_COLUMN operations.
+- Successful and failed migration execution records are stored in migration history.
 - Unsupported and destructive operations require manual review.
+- Automatic rollback currently supports successful ADD_COLUMN operations.
 - DROP COLUMN can permanently remove column data.
 - Rollback tracking is currently maintained in application memory and is not persistent across application restarts.
 
-## 7. Conclusion
+## 9. Conclusion
 
-All four Day 13 API test scenarios and all five Week 3 Day 15–19 test scenarios passed successfully.
+All four Day 13 API test scenarios, five Week 3 Day 15–19 test scenarios, and ten Day 20–21 test scenarios passed based on the recorded test results.
 
-ShadowBase can compare database schemas, generate and validate migration plans, execute approved migrations in an isolated test database, verify resulting schemas, and perform approved rollback for supported ADD_COLUMN operations.
+ShadowBase can compare database schemas, generate and validate migration plans, execute approved migrations in an isolated test database, verify resulting schemas, retrieve migration history, and perform approved rollback for supported ADD_COLUMN operations.
 
-Migration history tracking and persistent rollback management remain planned features.
+The project demonstrates controlled schema migration testing and zero-downtime migration concepts in an isolated environment. Production-level zero-downtime behavior is not guaranteed.
+
+## 10. Project Information
+
+**Project:** ShadowBase – Zero-Downtime Schema Migration Sandbox
+
+**Domain:** Java Development
+
+**Organization:** Infotact Solutions
+
+**Project Type:** Java Development Internship Project

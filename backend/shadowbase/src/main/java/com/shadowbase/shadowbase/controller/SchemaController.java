@@ -174,7 +174,7 @@ public class SchemaController {
         try {
 
             List<TableInfo> currentSchema =
-                    schemaReaderService.getTables();
+        migrationSchemaReaderService.getTables();
 
             List<SchemaDifference> differences =
                     comparisonService.compareSchemas(
