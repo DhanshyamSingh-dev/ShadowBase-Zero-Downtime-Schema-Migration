@@ -1,4 +1,5 @@
- const API_BASE_URL = "http://localhost:8080";
+
+const API_BASE_URL = "http://localhost:8080";
 
 
 // =====================================
@@ -23,9 +24,11 @@ menuItems.forEach(item => {
         });
 
         const pageId = this.dataset.page;
+        const selectedPage = document.getElementById(pageId);
 
-        document.getElementById(pageId).classList.remove("hidden");
+        if (!selectedPage) return;
 
+        selectedPage.classList.remove("hidden");
         this.classList.add("active");
 
         if (pageId === "schema") {
@@ -34,6 +37,10 @@ menuItems.forEach(item => {
 
         if (pageId === "history") {
             loadHistory();
+        }
+
+        if (pageId === "explorer") {
+            loadExplorer();
         }
 
     });
@@ -117,8 +124,10 @@ async function loadSchema() {
         const tables = await response.json();
 
         if (!Array.isArray(tables) || tables.length === 0) {
+
             schemaContainer.innerHTML =
                 "<p>No database tables found.</p>";
+
             return;
         }
 
@@ -162,12 +171,14 @@ async function loadSchema() {
                 dataType.textContent = column.dataType;
 
                 const length = document.createElement("td");
+
                 length.textContent =
                     column.length !== null && column.length !== undefined
                         ? column.length
                         : "-";
 
                 const nullable = document.createElement("td");
+
                 nullable.textContent =
                     column.nullable ? "YES" : "NO";
 
@@ -212,6 +223,8 @@ if (refreshButton) {
     refreshButton.addEventListener("click", loadSchema);
 
 }
+
+
 // =====================================
 // DATABASE CONNECTION FORM
 // =====================================
@@ -283,7 +296,7 @@ if (connectionForm) {
 
 
 // =====================================
-// INITIAL LOAD
+// INITIAL DASHBOARD LOAD
 // =====================================
 
 loadDashboard();
@@ -299,22 +312,32 @@ if (compareSchemaBtn) {
 
     compareSchemaBtn.addEventListener("click", async function () {
 
-        const schemaName = document.getElementById("targetSchemaName").value.trim();
+        const schemaName =
+            document.getElementById("targetSchemaName").value.trim();
 
-        const jsonInput = document.getElementById("targetSchemaJson").value.trim();
+        const jsonInput =
+            document.getElementById("targetSchemaJson").value.trim();
 
-        const message = document.getElementById("comparisonMessage");
+        const message =
+            document.getElementById("comparisonMessage");
 
-        const results = document.getElementById("comparisonResults");
+        const results =
+            document.getElementById("comparisonResults");
 
-        const differencesContainer = document.getElementById("differencesContainer");
+        const differencesContainer =
+            document.getElementById("differencesContainer");
 
-        const migrationPlanContainer = document.getElementById("migrationPlanContainer");
+        const migrationPlanContainer =
+            document.getElementById("migrationPlanContainer");
 
-        const validationErrorsContainer = document.getElementById("validationErrorsContainer");
+        const validationErrorsContainer =
+            document.getElementById("validationErrorsContainer");
 
         if (!schemaName || !jsonInput) {
-            message.textContent = "Please enter schema name and target schema JSON.";
+
+            message.textContent =
+                "Please enter schema name and target schema JSON.";
+
             message.style.color = "red";
             return;
         }
@@ -322,9 +345,14 @@ if (compareSchemaBtn) {
         let targetSchema;
 
         try {
+
             targetSchema = JSON.parse(jsonInput);
+
         } catch (error) {
-            message.textContent = "Invalid JSON! Please check your JSON format.";
+
+            message.textContent =
+                "Invalid JSON! Please check your JSON format.";
+
             message.style.color = "red";
             return;
         }
@@ -332,7 +360,10 @@ if (compareSchemaBtn) {
         targetSchema.schemaName = schemaName;
 
         if (!Array.isArray(targetSchema.tables)) {
-            message.textContent = "Target schema must contain a tables array.";
+
+            message.textContent =
+                "Target schema must contain a tables array.";
+
             message.style.color = "red";
             return;
         }
@@ -381,11 +412,14 @@ if (compareSchemaBtn) {
                             : JSON.stringify(difference, null, 2);
 
                     differencesContainer.appendChild(item);
+
                 });
 
             } else {
 
-                differencesContainer.textContent = "No schema differences found.";
+                differencesContainer.textContent =
+                    "No schema differences found.";
+
             }
 
             if (data.migrationPlan && data.migrationPlan.length > 0) {
@@ -394,14 +428,18 @@ if (compareSchemaBtn) {
 
                     const item = document.createElement("div");
                     item.className = "schema-card";
+
                     item.textContent = `${index + 1}. ${plan}`;
 
                     migrationPlanContainer.appendChild(item);
+
                 });
 
             } else {
 
-                migrationPlanContainer.textContent = "No migration steps required.";
+                migrationPlanContainer.textContent =
+                    "No migration steps required.";
+
             }
 
             if (data.validationErrors && data.validationErrors.length > 0) {
@@ -410,19 +448,25 @@ if (compareSchemaBtn) {
 
                     const item = document.createElement("div");
                     item.className = "schema-card";
+
                     item.textContent = error;
 
                     validationErrorsContainer.appendChild(item);
+
                 });
 
             } else {
 
-                validationErrorsContainer.textContent = "No validation errors found.";
+                validationErrorsContainer.textContent =
+                    "No validation errors found.";
+
             }
 
             results.classList.remove("hidden");
 
-            message.textContent = "Schema comparison completed successfully!";
+            message.textContent =
+                "Schema comparison completed successfully!";
+
             message.style.color = "green";
 
         } catch (error) {
@@ -438,11 +482,14 @@ if (compareSchemaBtn) {
 
             compareSchemaBtn.disabled = false;
             compareSchemaBtn.textContent = "Compare Schema";
+
         }
 
     });
 
 }
+
+
 // =====================================
 // MIGRATION PLANNER FUNCTIONALITY
 // =====================================
@@ -474,8 +521,10 @@ if (generatePlanBtn) {
             document.getElementById("plannerErrors");
 
         if (!schemaName || !jsonInput) {
+
             message.textContent =
                 "Please enter schema name and target schema JSON.";
+
             message.style.color = "red";
             return;
         }
@@ -483,10 +532,14 @@ if (generatePlanBtn) {
         let targetSchema;
 
         try {
+
             targetSchema = JSON.parse(jsonInput);
+
         } catch (error) {
+
             message.textContent =
                 "Invalid JSON! Please check your JSON format.";
+
             message.style.color = "red";
             return;
         }
@@ -494,8 +547,10 @@ if (generatePlanBtn) {
         targetSchema.schemaName = schemaName;
 
         if (!Array.isArray(targetSchema.tables)) {
+
             message.textContent =
                 "Target schema must contain a tables array.";
+
             message.style.color = "red";
             return;
         }
@@ -544,12 +599,14 @@ if (generatePlanBtn) {
                             : JSON.stringify(difference, null, 2);
 
                     differencesContainer.appendChild(item);
+
                 });
 
             } else {
 
                 differencesContainer.textContent =
                     "No schema differences found.";
+
             }
 
             if (data.migrationPlan && data.migrationPlan.length > 0) {
@@ -562,12 +619,14 @@ if (generatePlanBtn) {
                     item.textContent = `${index + 1}. ${plan}`;
 
                     sqlContainer.appendChild(item);
+
                 });
 
             } else {
 
                 sqlContainer.textContent =
                     "No migration steps required.";
+
             }
 
             if (data.validationErrors && data.validationErrors.length > 0) {
@@ -576,15 +635,18 @@ if (generatePlanBtn) {
 
                     const item = document.createElement("div");
                     item.className = "schema-card";
+
                     item.textContent = error;
 
                     errorsContainer.appendChild(item);
+
                 });
 
             } else {
 
                 errorsContainer.textContent =
                     "No validation errors found.";
+
             }
 
             results.classList.remove("hidden");
@@ -607,17 +669,18 @@ if (generatePlanBtn) {
 
             generatePlanBtn.disabled = false;
             generatePlanBtn.textContent = "Generate Migration Plan";
+
         }
 
     });
 
 }
-// =====================================
-// MIGRATION HISTORY FUNCTIONALITY
-// =====================================
 
 
-// Format date and time
+// =====================================
+// MIGRATION HISTORY HELPERS
+// =====================================
+
 function formatHistoryDate(dateValue) {
 
     if (!dateValue) {
@@ -635,7 +698,6 @@ function formatHistoryDate(dateValue) {
 }
 
 
-// Create history detail
 function createHistoryDetail(label, value, extraClass = "") {
 
     const detail = document.createElement("div");
@@ -663,7 +725,10 @@ function createHistoryDetail(label, value, extraClass = "") {
 }
 
 
-// Copy Migration ID
+// =====================================
+// COPY MIGRATION ID
+// =====================================
+
 async function copyHistoryId(migrationId, button) {
 
     if (!migrationId) {
@@ -752,11 +817,6 @@ async function loadHistory() {
             throw new Error("Invalid migration history response.");
         }
 
-
-        // =====================================
-        // CALCULATE COUNTERS
-        // =====================================
-
         const migrationCount =
             document.getElementById("migrationCount");
 
@@ -772,16 +832,11 @@ async function loadHistory() {
             String(record.status || "").toUpperCase() === "FAILED"
         ).length;
 
-
         historyContainer.replaceChildren();
 
-
-        // =====================================
-        // SUMMARY COUNTER SECTION
-        // =====================================
+        // SUMMARY COUNTERS
 
         const stats = document.createElement("div");
-
         stats.className = "history-stats";
 
         const statItems = [
@@ -809,44 +864,28 @@ async function loadHistory() {
 
         ];
 
-
         statItems.forEach(item => {
 
             const card = document.createElement("div");
-
             card.className = "history-stat-card";
 
-
             const counter = document.createElement("div");
-
-            counter.className =
-                `history-counter ${item.type}`;
-
+            counter.className = `history-counter ${item.type}`;
 
             const innerCounter = document.createElement("div");
-
-            innerCounter.className =
-                "history-counter-inner";
-
+            innerCounter.className = "history-counter-inner";
             innerCounter.textContent = item.count;
 
             counter.appendChild(innerCounter);
 
-
             const info = document.createElement("div");
-
             info.className = "history-stat-info";
 
-
             const title = document.createElement("h3");
-
             title.textContent = item.label;
 
-
             const note = document.createElement("p");
-
             note.textContent = item.note;
-
 
             info.appendChild(title);
             info.appendChild(note);
@@ -858,42 +897,28 @@ async function loadHistory() {
 
         });
 
-
         historyContainer.appendChild(stats);
 
-
-        // =====================================
         // HISTORY TOOLBAR
-        // =====================================
 
         const toolbar = document.createElement("div");
-
         toolbar.className = "history-toolbar";
 
-
         const heading = document.createElement("h2");
-
         heading.textContent = "Migration Records";
 
-
         const refreshButton = document.createElement("button");
-
         refreshButton.type = "button";
-
         refreshButton.textContent = "Refresh History";
 
         refreshButton.addEventListener("click", loadHistory);
-
 
         toolbar.appendChild(heading);
         toolbar.appendChild(refreshButton);
 
         historyContainer.appendChild(toolbar);
 
-
-        // =====================================
         // EMPTY HISTORY
-        // =====================================
 
         if (history.length === 0) {
 
@@ -910,10 +935,7 @@ async function loadHistory() {
 
         }
 
-
-        // =====================================
-        // DISPLAY MIGRATION RECORDS
-        // =====================================
+        // DISPLAY RECORDS
 
         history.forEach((record, index) => {
 
@@ -921,14 +943,10 @@ async function loadHistory() {
                 String(record.status || "UNKNOWN").toUpperCase();
 
             const isSuccess = status === "SUCCESS";
-
             const isFailed = status === "FAILED";
 
-
             const card = document.createElement("article");
-
             card.className = "history-record-card";
-
 
             if (isSuccess) {
                 card.classList.add("is-success");
@@ -938,12 +956,8 @@ async function loadHistory() {
                 card.classList.add("is-failed");
             }
 
-
-            // Record Header
             const recordHeader = document.createElement("div");
-
             recordHeader.className = "history-record-header";
-
 
             const recordTitle = document.createElement("h3");
 
@@ -953,8 +967,6 @@ async function loadHistory() {
             recordTitle.textContent =
                 `#${record.id ?? index + 1} - ${description}`;
 
-
-            // Status Badge
             const statusBadge = document.createElement("span");
 
             statusBadge.className =
@@ -962,16 +974,12 @@ async function loadHistory() {
 
             statusBadge.textContent = status;
 
-
             recordHeader.appendChild(recordTitle);
             recordHeader.appendChild(statusBadge);
 
             card.appendChild(recordHeader);
 
-
-            // =====================================
             // MIGRATION UUID
-            // =====================================
 
             const migrationId = record.migrationId || "";
 
@@ -981,47 +989,32 @@ async function loadHistory() {
                 "history-uuid"
             );
 
-
             if (migrationId) {
 
                 const copyButton = document.createElement("button");
 
                 copyButton.type = "button";
-
                 copyButton.textContent = "Copy ID";
-
                 copyButton.style.marginTop = "10px";
 
                 copyButton.addEventListener("click", () => {
-
                     copyHistoryId(migrationId, copyButton);
-
                 });
 
                 idDetail.appendChild(copyButton);
 
             }
 
-
             card.appendChild(idDetail);
 
-
-            // =====================================
             // MIGRATION DETAILS
-            // =====================================
 
             const details = document.createElement("div");
-
             details.className = "history-details";
 
-
             details.appendChild(
-                createHistoryDetail(
-                    "Description",
-                    description
-                )
+                createHistoryDetail("Description", description)
             );
-
 
             details.appendChild(
                 createHistoryDetail(
@@ -1030,14 +1023,12 @@ async function loadHistory() {
                 )
             );
 
-
             details.appendChild(
                 createHistoryDetail(
                     "End Time",
                     formatHistoryDate(record.endTime)
                 )
             );
-
 
             details.appendChild(
                 createHistoryDetail(
@@ -1046,23 +1037,15 @@ async function loadHistory() {
                 )
             );
 
-
             card.appendChild(details);
 
-
-            // =====================================
             // SQL SUMMARY
-            // =====================================
 
             const sqlSection = document.createElement("div");
-
             sqlSection.className = "history-sql";
 
-
             const sqlHeading = document.createElement("h4");
-
             sqlHeading.textContent = "SQL Summary";
-
 
             const sqlBlock = document.createElement("pre");
 
@@ -1070,13 +1053,10 @@ async function loadHistory() {
                 record.sqlSummary ||
                 "No SQL statements recorded for this migration.";
 
-
             sqlSection.appendChild(sqlHeading);
-
             sqlSection.appendChild(sqlBlock);
 
             card.appendChild(sqlSection);
-
 
             historyContainer.appendChild(card);
 
@@ -1090,7 +1070,6 @@ async function loadHistory() {
 
         historyContainer.replaceChildren();
 
-
         const errorMessage = document.createElement("p");
 
         errorMessage.textContent =
@@ -1098,21 +1077,617 @@ async function loadHistory() {
 
         errorMessage.style.color = "#dc2626";
 
-
         const retryButton = document.createElement("button");
 
         retryButton.type = "button";
-
         retryButton.textContent = "Try Again";
 
         retryButton.addEventListener("click", loadHistory);
 
-
         historyContainer.appendChild(errorMessage);
-
         historyContainer.appendChild(retryButton);
 
     }
+
+}
+
+
+// =====================================
+// DATABASE EXPLORER HELPERS
+// =====================================
+
+// Create safe text elements
+
+function createExplorerMessage(message, className = "") {
+
+    const paragraph = document.createElement("p");
+
+    paragraph.textContent = message;
+
+    if (className) {
+        paragraph.className = className;
+    }
+
+    return paragraph;
+
+}
+
+
+// =====================================
+// RENDER DATABASE TABLES
+// =====================================
+
+function renderExplorerTables(container, tables) {
+
+    container.replaceChildren();
+
+    if (!Array.isArray(tables) || tables.length === 0) {
+
+        container.appendChild(
+            createExplorerMessage("No database tables found.")
+        );
+
+        return;
+    }
+
+    tables.forEach(table => {
+
+        const card = document.createElement("div");
+        card.className = "schema-card";
+
+        const heading = document.createElement("h3");
+
+        heading.textContent = table.tableName || "Unnamed Table";
+
+        card.appendChild(heading);
+
+        const tableElement = document.createElement("table");
+
+        const thead = document.createElement("thead");
+
+        thead.innerHTML = `
+            <tr>
+                <th>Column Name</th>
+                <th>Data Type</th>
+                <th>Length</th>
+                <th>Nullable</th>
+            </tr>
+        `;
+
+        tableElement.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+
+        const columns = Array.isArray(table.columns)
+            ? table.columns
+            : [];
+
+        columns.forEach(column => {
+
+            const row = document.createElement("tr");
+
+            const nameCell = document.createElement("td");
+            nameCell.textContent = column.columnName || "-";
+
+            const typeCell = document.createElement("td");
+            typeCell.textContent = column.dataType || "-";
+
+            const lengthCell = document.createElement("td");
+
+            lengthCell.textContent =
+                column.length !== null && column.length !== undefined
+                    ? column.length
+                    : "-";
+
+            const nullableCell = document.createElement("td");
+
+            nullableCell.textContent =
+                column.nullable ? "YES" : "NO";
+
+            row.appendChild(nameCell);
+            row.appendChild(typeCell);
+            row.appendChild(lengthCell);
+            row.appendChild(nullableCell);
+
+            tbody.appendChild(row);
+
+        });
+
+        tableElement.appendChild(tbody);
+
+        card.appendChild(tableElement);
+
+        container.appendChild(card);
+
+    });
+
+}
+
+
+// =====================================
+// LOAD SOURCE DATABASE TABLES
+// =====================================
+
+async function loadSourceExplorerTables() {
+
+    const container =
+        document.getElementById("sourceTablesContainer");
+
+    if (!container) return;
+
+    container.replaceChildren();
+
+    container.appendChild(
+        createExplorerMessage("Loading source database tables...")
+    );
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE_URL}/api/schema/tables`
+        );
+
+        if (!response.ok) {
+            throw new Error("Source schema request failed");
+        }
+
+        const tables = await response.json();
+
+        renderExplorerTables(container, tables);
+
+    }
+
+    catch (error) {
+
+        console.error("Source Explorer Error:", error);
+
+        container.replaceChildren();
+
+        container.appendChild(
+            createExplorerMessage(
+                "Unable to load source database tables. Check backend connection."
+            )
+        );
+
+    }
+
+}
+
+
+// =====================================
+// LOAD MIGRATION DATABASE TABLES
+// =====================================
+
+async function loadMigrationExplorerTables() {
+
+    const container =
+        document.getElementById("migrationTablesContainer");
+
+    if (!container) return;
+
+    container.replaceChildren();
+
+    container.appendChild(
+        createExplorerMessage("Loading migration database tables...")
+    );
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE_URL}/api/migrations/schema/tables`
+        );
+
+        if (!response.ok) {
+            throw new Error("Migration schema request failed");
+        }
+
+        const tables = await response.json();
+
+        renderExplorerTables(container, tables);
+
+    }
+
+    catch (error) {
+
+        console.error("Migration Explorer Error:", error);
+
+        container.replaceChildren();
+
+        container.appendChild(
+            createExplorerMessage(
+                "Unable to load migration database tables."
+            )
+        );
+
+    }
+
+}
+
+
+// =====================================
+// LOAD PRODUCT RECORDS
+// =====================================
+
+async function loadMigrationProducts() {
+
+    const container =
+        document.getElementById("migrationProductsContainer");
+
+    if (!container) return;
+
+    container.replaceChildren();
+
+    container.appendChild(
+        createExplorerMessage("Loading product records...")
+    );
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE_URL}/api/migrations/database/products`
+        );
+
+        if (!response.ok) {
+            throw new Error("Product records request failed");
+        }
+
+        const products = await response.json();
+
+        container.replaceChildren();
+
+        if (!Array.isArray(products) || products.length === 0) {
+
+            container.appendChild(
+                createExplorerMessage("No product records found.")
+            );
+
+            return;
+        }
+
+        // PRODUCT COUNT
+
+        const count = document.createElement("p");
+
+        count.textContent =
+            `Total Products: ${products.length}`;
+
+        count.className = "explorer-product-count";
+
+        container.appendChild(count);
+
+        // SEARCH INPUT
+
+        const searchInput = document.createElement("input");
+
+        searchInput.type = "search";
+        searchInput.placeholder = "Search products by name...";
+        searchInput.className = "explorer-product-search";
+
+        container.appendChild(searchInput);
+
+        // TABLE
+
+        const tableWrapper = document.createElement("div");
+
+        tableWrapper.className = "explorer-table-wrapper";
+
+        const table = document.createElement("table");
+
+        table.className = "explorer-product-table";
+
+        const thead = document.createElement("thead");
+
+        const headerRow = document.createElement("tr");
+
+        ["ID", "Product Name", "Price", "Description"].forEach(label => {
+
+            const th = document.createElement("th");
+            th.textContent = label;
+
+            headerRow.appendChild(th);
+
+        });
+
+        thead.appendChild(headerRow);
+
+        const tbody = document.createElement("tbody");
+
+        table.appendChild(thead);
+        table.appendChild(tbody);
+
+        tableWrapper.appendChild(table);
+
+        container.appendChild(tableWrapper);
+
+        // RENDER PRODUCTS
+
+        function renderProducts(searchTerm = "") {
+
+            tbody.replaceChildren();
+
+            const filteredProducts = products.filter(product => {
+
+                const name = String(product.product_name || "").toLowerCase();
+
+                return name.includes(searchTerm.toLowerCase());
+
+            });
+
+            if (filteredProducts.length === 0) {
+
+                const row = document.createElement("tr");
+
+                const cell = document.createElement("td");
+
+                cell.colSpan = 4;
+
+                cell.textContent = "No matching products found.";
+
+                row.appendChild(cell);
+
+                tbody.appendChild(row);
+
+                return;
+            }
+
+            filteredProducts.forEach(product => {
+
+                const row = document.createElement("tr");
+
+                const idCell = document.createElement("td");
+                idCell.textContent = product.id ?? "-";
+
+                const nameCell = document.createElement("td");
+                nameCell.textContent = product.product_name ?? "-";
+
+                const priceCell = document.createElement("td");
+                priceCell.textContent =
+                    product.price !== null && product.price !== undefined
+                        ? `₹${product.price}`
+                        : "-";
+
+                const descriptionCell = document.createElement("td");
+
+                descriptionCell.textContent =
+                    product.description ?? "Not available";
+
+                row.appendChild(idCell);
+                row.appendChild(nameCell);
+                row.appendChild(priceCell);
+                row.appendChild(descriptionCell);
+
+                tbody.appendChild(row);
+
+            });
+
+        }
+
+        renderProducts();
+
+        searchInput.addEventListener("input", function() {
+
+            renderProducts(this.value.trim());
+
+        });
+
+    }
+
+    catch (error) {
+
+        console.error("Product Records Error:", error);
+
+        container.replaceChildren();
+
+        container.appendChild(
+            createExplorerMessage(
+                "Unable to load product records. Please check backend connection."
+            )
+        );
+
+    }
+
+}
+
+
+// =====================================
+// SOURCE USER RECORDS
+// =====================================
+async function loadSourceUsersMessage() {
+
+    const container =
+        document.getElementById("sourceUsersContainer");
+
+    if (!container) return;
+
+    container.replaceChildren();
+
+    container.appendChild(
+        createExplorerMessage("Loading source users...")
+    );
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE_URL}/api/database/users`
+        );
+
+        if (!response.ok) {
+            throw new Error("Failed to fetch source users.");
+        }
+
+        const users = await response.json();
+
+        container.replaceChildren();
+
+        if (users.length === 0) {
+            container.appendChild(
+                createExplorerMessage("No users found.")
+            );
+            return;
+        }
+
+        const count = document.createElement("p");
+        count.className = "record-count";
+
+        const searchInput = document.createElement("input");
+        searchInput.type = "text";
+        searchInput.placeholder = "Search users by name or email...";
+        searchInput.className = "explorer-search";
+
+        const tableContainer = document.createElement("div");
+
+        function renderUsers(searchText = "") {
+
+            tableContainer.replaceChildren();
+
+            const filteredUsers = users.filter(user => {
+
+                const name = (user.name || "").toLowerCase();
+                const email = (user.email || "").toLowerCase();
+
+                const search = searchText.toLowerCase();
+
+                return name.includes(search) ||
+                       email.includes(search);
+            });
+
+            count.textContent =
+                `Showing ${filteredUsers.length} of ${users.length} Users`;
+
+            if (filteredUsers.length === 0) {
+                tableContainer.appendChild(
+                    createExplorerMessage("No matching users found.")
+                );
+                return;
+            }
+
+            const table = document.createElement("table");
+            table.className = "explorer-table";
+
+            const thead = document.createElement("thead");
+            thead.innerHTML = `
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                </tr>
+            `;
+
+            const tbody = document.createElement("tbody");
+
+            filteredUsers.forEach(user => {
+
+                const row = document.createElement("tr");
+
+                const idCell = document.createElement("td");
+                idCell.textContent = user.id;
+
+                const nameCell = document.createElement("td");
+                nameCell.textContent = user.name || "Not available";
+
+                const emailCell = document.createElement("td");
+                emailCell.textContent = user.email || "Not available";
+
+                row.append(idCell, nameCell, emailCell);
+                tbody.appendChild(row);
+            });
+
+            table.append(thead, tbody);
+            tableContainer.appendChild(table);
+        }
+
+        searchInput.addEventListener("input", function () {
+            renderUsers(this.value.trim());
+        });
+
+        container.append(count, searchInput, tableContainer);
+
+        renderUsers();
+
+    } catch (error) {
+
+        container.replaceChildren();
+
+        container.appendChild(
+            createExplorerMessage(
+                `Unable to load source users: ${error.message}`
+            )
+        );
+
+        console.error("Source users error:", error);
+    }
+}
+
+// =====================================
+// MIGRATION USER RECORDS
+// =====================================
+
+function loadMigrationUsersMessage() {
+
+    const container =
+        document.getElementById("migrationUsersContainer");
+
+    if (!container) return;
+
+    container.replaceChildren();
+
+    container.appendChild(
+        createExplorerMessage(
+            "No test_users table currently exists in shadowbase_migration_test."
+        )
+    );
+
+}
+
+
+// =====================================
+// MAIN DATABASE EXPLORER
+// =====================================
+
+async function loadExplorer() {
+
+    await Promise.all([
+        loadSourceExplorerTables(),
+        loadMigrationExplorerTables(),
+        loadMigrationProducts(),
+        loadSourceUsersMessage(),
+        loadMigrationUsersMessage()
+    ]);
+
+}
+
+
+// =====================================
+// REFRESH EXPLORER BUTTON
+// =====================================
+
+const refreshExplorerBtn =
+    document.getElementById("refreshExplorerBtn");
+
+if (refreshExplorerBtn) {
+
+    refreshExplorerBtn.addEventListener("click", async function () {
+
+        const originalContent = this.innerHTML;
+
+        this.disabled = true;
+        this.innerHTML = `
+            <i class="fa-solid fa-spinner fa-spin"></i>
+            Refreshing...
+        `;
+
+        try {
+
+            await loadExplorer();
+
+        } finally {
+
+            this.disabled = false;
+            this.innerHTML = originalContent;
+
+        }
+
+    });
 
 }
 

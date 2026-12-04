@@ -2,6 +2,7 @@
 package com.shadowbase.shadowbase.controller;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
@@ -41,6 +42,23 @@ public class MigrationDatabaseController {
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
                     "Unable to connect to migration database.",
+                    e
+            );
+        }
+    }
+
+    // Get actual products from migration database
+    @GetMapping("/api/migrations/database/products")
+    public List<Map<String, Object>> getProducts() {
+
+        try {
+            return migrationDatabaseService.getProducts();
+
+        } catch (Exception e) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Unable to fetch products from migration database.",
                     e
             );
         }

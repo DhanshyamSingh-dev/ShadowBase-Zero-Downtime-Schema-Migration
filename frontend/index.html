@@ -4,74 +4,338 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ShadowBase | Database Migration Sandbox</title>
+
+    <title>ShadowBase | Zero-Downtime Migration Platform</title>
+
     <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
+
 <body>
 
 <div class="container">
 
+    <!-- SIDEBAR -->
     <aside class="sidebar">
-        <h2>ShadowBase</h2>
+
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="fa-solid fa-database"></i>
+            </div>
+            <div>
+                <h2>ShadowBase</h2>
+                <span>Migration Platform</span>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
 
         <nav>
-            <a href="#" class="active" data-page="dashboard">Dashboard</a>
-            <a href="#" data-page="connection">Database Connection</a>
-            <a href="#" data-page="schema">Schema Reader</a>
-            <a href="#" data-page="comparison">Schema Comparison</a>
-            <a href="#" data-page="planner">Migration Planner</a>
-            <a href="#" data-page="history">Migration History</a>
+
+            <a href="#" class="active" data-page="dashboard">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="#" data-page="connection">
+                <i class="fa-solid fa-plug"></i>
+                <span>Database Connection</span>
+            </a>
+
+            <a href="#" data-page="explorer">
+                <i class="fa-solid fa-table"></i>
+                <span>Database Explorer</span>
+            </a>
+
+            <a href="#" data-page="schema">
+                <i class="fa-solid fa-diagram-project"></i>
+                <span>Schema Reader</span>
+            </a>
+
+            <a href="#" data-page="comparison">
+                <i class="fa-solid fa-code-compare"></i>
+                <span>Schema Comparison</span>
+            </a>
+
+            <a href="#" data-page="planner">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>Migration Planner</span>
+            </a>
+
+            <a href="#" data-page="history">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>Migration History</span>
+            </a>
+
         </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-status">
+                <span class="status-dot"></span>
+                <span>Development Environment</span>
+            </div>
+            <p>ShadowBase v1.0</p>
+        </div>
+
     </aside>
 
+    <!-- MAIN CONTENT -->
     <main class="main-content">
 
-        <!-- Dashboard Page -->
+        <!-- TOP HEADER -->
+        <div class="topbar">
+
+            <div class="topbar-left">
+                <span class="topbar-label">WORKSPACE / DATABASE SYSTEM</span>
+                <h1 id="pageTitle">Dashboard Overview</h1>
+            </div>
+
+            <div class="topbar-right">
+                <div class="environment-badge">
+                    <span class="status-dot"></span>
+                    Local Environment
+                </div>
+
+                <div class="profile-icon">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- DASHBOARD -->
         <section id="dashboard" class="page">
 
-            <header>
-                <h1>Dashboard</h1>
-                <p>Zero-Downtime Schema Migration Sandbox</p>
-            </header>
-
             <div class="welcome">
-                <h2>Welcome to ShadowBase!</h2>
-                <p>Manage, compare and test your database migrations safely.</p>
+
+                <div class="welcome-content">
+                    <span class="welcome-tag">
+                        <i class="fa-solid fa-bolt"></i>
+                        DATABASE MIGRATION CONTROL CENTER
+                    </span>
+
+                    <h2>Welcome to <span>ShadowBase.</span></h2>
+
+                    <p>
+                        Manage database schemas, compare structures,
+                        generate migration plans and validate changes
+                        in an isolated testing environment.
+                    </p>
+
+                    <div class="welcome-actions">
+                        <button type="button"
+                                onclick="document.querySelector('[data-page=explorer]').click()">
+                            Explore Databases
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+
+                        <button type="button" class="secondary-action"
+                                onclick="document.querySelector('[data-page=planner]').click()">
+                            Migration Planner
+                        </button>
+                    </div>
+                </div>
+
+                <div class="welcome-visual">
+                    <div class="visual-orbit orbit-one"></div>
+                    <div class="visual-orbit orbit-two"></div>
+                    <div class="visual-core">
+                        <i class="fa-solid fa-database"></i>
+                    </div>
+                    <div class="floating-icon icon-one">
+                        <i class="fa-solid fa-code-branch"></i>
+                    </div>
+                    <div class="floating-icon icon-two">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- OVERVIEW STATS -->
+            <div class="section-heading">
+                <div>
+                    <span class="section-eyebrow">SYSTEM OVERVIEW</span>
+                    <h2>Database Analytics</h2>
+                </div>
             </div>
 
             <div class="cards">
 
-                <div class="card">
-                    <h3>Database Status</h3>
+                <div class="card stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon blue">
+                            <i class="fa-solid fa-server"></i>
+                        </div>
+                        <span class="stat-label">DATABASE STATUS</span>
+                    </div>
+
                     <p id="databaseStatus">Checking...</p>
+                    <span class="stat-description">Migration database connection</span>
                 </div>
 
-                <div class="card">
-                    <h3>Total Tables</h3>
+                <div class="card stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon purple">
+                            <i class="fa-solid fa-table-cells"></i>
+                        </div>
+                        <span class="stat-label">TOTAL TABLES</span>
+                    </div>
+
                     <p id="totalTables">Loading...</p>
+                    <span class="stat-description">Source database tables</span>
                 </div>
 
-                <div class="card">
-                    <h3>Migrations</h3>
+                <div class="card stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon cyan">
+                            <i class="fa-solid fa-code-branch"></i>
+                        </div>
+                        <span class="stat-label">MIGRATIONS</span>
+                    </div>
+
                     <p id="migrationCount">0</p>
+                    <span class="stat-description">Recorded migration activities</span>
+                </div>
+
+            </div>
+
+            <!-- DATABASE ENVIRONMENTS -->
+            <div class="section-heading">
+                <div>
+                    <span class="section-eyebrow">CONNECTED ENVIRONMENTS</span>
+                    <h2>Database Environments</h2>
+                </div>
+            </div>
+
+            <div class="database-grid">
+
+                <div class="database-panel source-panel">
+
+                    <div class="database-panel-header">
+                        <div class="database-icon source-icon">
+                            <i class="fa-solid fa-database"></i>
+                        </div>
+
+                        <span class="environment-type source-type">
+                            SOURCE DATABASE
+                        </span>
+                    </div>
+
+                    <h3>shadowbase_db</h3>
+
+                    <p>
+                        Original MySQL database containing source
+                        tables and application records.
+                    </p>
+
+                    <div class="database-meta">
+                        <span><i class="fa-solid fa-network-wired"></i> Local MySQL</span>
+                        <span><i class="fa-solid fa-lock"></i> Read Only</span>
+                    </div>
+
+                    <button type="button"
+                            class="database-action"
+                            onclick="document.querySelector('[data-page=explorer]').click()">
+                        Explore Source
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+
+                </div>
+
+                <div class="database-panel migration-panel">
+
+                    <div class="database-panel-header">
+                        <div class="database-icon migration-icon">
+                            <i class="fa-solid fa-box"></i>
+                        </div>
+
+                        <span class="environment-type migration-type">
+                            MIGRATION DATABASE
+                        </span>
+                    </div>
+
+                    <h3>shadowbase_migration_test</h3>
+
+                    <p>
+                        Isolated Docker MySQL environment for
+                        migration execution and schema verification.
+                    </p>
+
+                    <div class="database-meta">
+                        <span><i class="fa-brands fa-docker"></i> Docker MySQL</span>
+                        <span><i class="fa-solid fa-shield-halved"></i> Isolated</span>
+                    </div>
+
+                    <button type="button"
+                            class="database-action"
+                            onclick="document.querySelector('[data-page=explorer]').click()">
+                        Explore Migration DB
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- QUICK ACTIONS -->
+            <div class="section-heading">
+                <div>
+                    <span class="section-eyebrow">QUICK ACCESS</span>
+                    <h2>Development Tools</h2>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+
+                <div class="quick-action-card"
+                     onclick="document.querySelector('[data-page=schema]').click()">
+                    <i class="fa-solid fa-diagram-project"></i>
+                    <h3>Schema Reader</h3>
+                    <p>Inspect tables and columns.</p>
+                </div>
+
+                <div class="quick-action-card"
+                     onclick="document.querySelector('[data-page=comparison]').click()">
+                    <i class="fa-solid fa-code-compare"></i>
+                    <h3>Schema Compare</h3>
+                    <p>Detect structural differences.</p>
+                </div>
+
+                <div class="quick-action-card"
+                     onclick="document.querySelector('[data-page=planner]').click()">
+                    <i class="fa-solid fa-terminal"></i>
+                    <h3>Migration Planner</h3>
+                    <p>Generate and validate SQL plans.</p>
+                </div>
+
+                <div class="quick-action-card"
+                     onclick="document.querySelector('[data-page=history]').click()">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <h3>Migration History</h3>
+                    <p>Review previous migration runs.</p>
                 </div>
 
             </div>
 
         </section>
 
-
-        <!-- Database Connection Page -->
+        <!-- DATABASE CONNECTION -->
         <section id="connection" class="page hidden">
 
-            <header>
+            <header class="page-header">
+                <span class="section-eyebrow">CONFIGURATION</span>
                 <h1>Database Connection</h1>
-                <p>Connect your MySQL test database to ShadowBase.</p>
+                <p>Check the database connection configured in the backend.</p>
             </header>
 
             <div class="form-container">
 
-                <h2>MySQL Configuration</h2>
+                <h2><i class="fa-solid fa-plug"></i> MySQL Configuration</h2>
 
                 <form id="connectionForm">
 
@@ -99,28 +363,127 @@
                     <input type="password" id="password"
                            placeholder="Enter MySQL password" required>
 
-                    <button type="submit">Test Connection</button>
+                    <button type="submit">
+                        <i class="fa-solid fa-plug"></i>
+                        Test Connection
+                    </button>
 
                 </form>
 
                 <p id="connectionMessage"></p>
 
+                <p class="form-note">
+                    <i class="fa-solid fa-circle-info"></i>
+                    This form currently checks the backend-configured
+                    database. It does not dynamically change backend credentials.
+                </p>
+
             </div>
 
         </section>
 
+       <header class="page-header">
+    <span class="section-eyebrow">DATABASE MANAGEMENT</span>
+    <h1>Database Explorer</h1>
+    <p>Explore source and migration database environments separately.</p>
 
-        <!-- Schema Reader Page -->
+    <button id="refreshExplorerBtn" class="btn-primary">
+        <i class="fa-solid fa-rotate"></i>
+        Refresh Explorer
+    </button>
+</header>
+
+            <!-- SOURCE DATABASE -->
+            <div class="explorer-environment source-explorer">
+
+                <div class="explorer-heading">
+                    <div>
+                        <span class="environment-type source-type">SOURCE</span>
+                        <h2>shadowbase_db</h2>
+                        <p>Original database · Local MySQL</p>
+                    </div>
+
+                    <span class="read-only-badge">
+                        <i class="fa-solid fa-lock"></i> Read Only
+                    </span>
+                </div>
+
+                <div class="explorer-section">
+                    <h3><i class="fa-solid fa-table"></i> Source Tables</h3>
+
+                    <div id="sourceTablesContainer" class="explorer-content">
+                        <p>Source database tables will appear here.</p>
+                    </div>
+                </div>
+
+                <div class="explorer-section">
+                    <h3><i class="fa-solid fa-users"></i> User Records</h3>
+
+                    <div id="sourceUsersContainer" class="explorer-content">
+                        <p>User records will appear here after backend integration.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- MIGRATION DATABASE -->
+            <div class="explorer-environment migration-explorer">
+
+                <div class="explorer-heading">
+                    <div>
+                        <span class="environment-type migration-type">MIGRATION TEST</span>
+                        <h2>shadowbase_migration_test</h2>
+                        <p>Isolated database · Docker MySQL</p>
+                    </div>
+
+                    <span class="isolated-badge">
+                        <i class="fa-solid fa-shield-halved"></i> Isolated
+                    </span>
+                </div>
+
+                <div class="explorer-section">
+                    <h3><i class="fa-solid fa-table"></i> Migration Tables</h3>
+
+                    <div id="migrationTablesContainer" class="explorer-content">
+                        <p>Migration database tables will appear here.</p>
+                    </div>
+                </div>
+
+                <!-- PRODUCT RECORDS - NEW SECTION -->
+                <div class="explorer-section">
+                    <h3><i class="fa-solid fa-box"></i> Product Records</h3>
+
+                    <div id="migrationProductsContainer" class="explorer-content">
+                        <p>Product records will appear here.</p>
+                    </div>
+                </div>
+
+                <div class="explorer-section">
+                    <h3><i class="fa-solid fa-users"></i> Test User Records</h3>
+
+                    <div id="migrationUsersContainer" class="explorer-content">
+                        <p>Test user records will appear here after backend integration.</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- SCHEMA READER -->
         <section id="schema" class="page hidden">
 
-            <header>
+            <header class="page-header">
+                <span class="section-eyebrow">STRUCTURE INSPECTION</span>
                 <h1>Schema Reader</h1>
-                <p>Live database tables and column information.</p>
+                <p>Inspect live source database tables and column information.</p>
             </header>
 
             <div class="schema-header">
                 <h2>Database Tables</h2>
+
                 <button id="refreshSchema" type="button">
+                    <i class="fa-solid fa-rotate"></i>
                     Refresh Schema
                 </button>
             </div>
@@ -131,130 +494,133 @@
 
         </section>
 
+        <!-- SCHEMA COMPARISON -->
+        <section id="comparison" class="page hidden">
 
-        
-<!-- Schema Comparison Page -->
-<section id="comparison" class="page hidden">
+            <header class="page-header">
+                <span class="section-eyebrow">SCHEMA ANALYSIS</span>
+                <h1>Schema Comparison</h1>
+                <p>Compare your current database schema with a target schema.</p>
+            </header>
 
-    <header>
-        <h1>Schema Comparison</h1>
-        <p>Compare your current database schema with a target schema.</p>
-    </header>
+            <div class="schema-editor">
 
-    <div class="schema-editor">
+                <h2><i class="fa-solid fa-code-compare"></i> Target Schema Configuration</h2>
 
-        <h2>Target Schema Configuration</h2>
+                <div class="form-group">
+                    <label for="targetSchemaName">Schema Name</label>
 
-        <div class="form-group">
-            <label for="targetSchemaName">Schema Name</label>
-            <input
-                type="text"
-                id="targetSchemaName"
-                value="shadowbase_test"
-                placeholder="Enter schema name"
-            >
-        </div>
+                    <input
+                        type="text"
+                        id="targetSchemaName"
+                        value="shadowbase_test"
+                        placeholder="Enter schema name"
+                    >
+                </div>
 
-        <div class="form-group">
-            <label for="targetSchemaJson">Target Schema JSON</label>
-            <textarea
-                id="targetSchemaJson"
-                rows="20"
-                placeholder="Enter target schema JSON"
-            ></textarea>
-        </div>
+                <div class="form-group">
+                    <label for="targetSchemaJson">Target Schema JSON</label>
 
-        <button type="button" id="compareSchemaBtn">
-            Compare Schema
-        </button>
+                    <textarea
+                        id="targetSchemaJson"
+                        rows="20"
+                        placeholder="Enter target schema JSON"
+                    ></textarea>
+                </div>
 
-        <p id="comparisonMessage"></p>
+                <button type="button" id="compareSchemaBtn">
+                    <i class="fa-solid fa-code-compare"></i>
+                    Compare Schema
+                </button>
 
-    </div>
+                <p id="comparisonMessage"></p>
 
-    <div id="comparisonResults" class="schema-editor hidden">
+            </div>
 
-        <h2>Comparison Results</h2>
+            <div id="comparisonResults" class="schema-editor hidden">
 
-        <h3>Schema Differences</h3>
-        <div id="differencesContainer"></div>
+                <h2>Comparison Results</h2>
 
-        <h3>Migration Plan</h3>
-        <div id="migrationPlanContainer"></div>
+                <h3>Schema Differences</h3>
+                <div id="differencesContainer"></div>
 
-        <h3>Validation Errors</h3>
-        <div id="validationErrorsContainer"></div>
+                <h3>Migration Plan</h3>
+                <div id="migrationPlanContainer"></div>
 
-    </div>
+                <h3>Validation Errors</h3>
+                <div id="validationErrorsContainer"></div>
 
-</section>
+            </div>
 
+        </section>
 
+        <!-- MIGRATION PLANNER -->
+        <section id="planner" class="page hidden">
 
-       
-<!-- Migration Planner Page -->
-<section id="planner" class="page hidden">
+            <header class="page-header">
+                <span class="section-eyebrow">MIGRATION ENGINE</span>
+                <h1>Migration Planner</h1>
+                <p>Generate and validate database migration plans.</p>
+            </header>
 
-    <header>
-        <h1>Migration Planner</h1>
-        <p>Generate and validate database migration plans.</p>
-    </header>
+            <div class="schema-editor">
 
-    <div class="schema-editor">
+                <h2><i class="fa-solid fa-terminal"></i> Migration Configuration</h2>
 
-        <h2>Migration Configuration</h2>
+                <div class="form-group">
+                    <label for="plannerSchemaName">Schema Name</label>
 
-        <div class="form-group">
-            <label for="plannerSchemaName">Schema Name</label>
-            <input
-                type="text"
-                id="plannerSchemaName"
-                value="shadowbase_test"
-                placeholder="Enter schema name"
-            >
-        </div>
+                    <input
+                        type="text"
+                        id="plannerSchemaName"
+                        value="shadowbase_test"
+                        placeholder="Enter schema name"
+                    >
+                </div>
 
-        <div class="form-group">
-            <label for="plannerSchemaJson">Target Schema JSON</label>
-            <textarea
-                id="plannerSchemaJson"
-                rows="20"
-                placeholder="Enter target schema JSON"
-            ></textarea>
-        </div>
+                <div class="form-group">
+                    <label for="plannerSchemaJson">Target Schema JSON</label>
 
-        <button type="button" id="generatePlanBtn">
-            Generate Migration Plan
-        </button>
+                    <textarea
+                        id="plannerSchemaJson"
+                        rows="20"
+                        placeholder="Enter target schema JSON"
+                    ></textarea>
+                </div>
 
-        <p id="plannerMessage"></p>
+                <button type="button" id="generatePlanBtn">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    Generate Migration Plan
+                </button>
 
-    </div>
+                <p id="plannerMessage"></p>
 
-    <div id="plannerResults" class="schema-editor hidden">
+            </div>
 
-        <h2>Migration Plan Results</h2>
+            <div id="plannerResults" class="schema-editor hidden">
 
-        <h3>Schema Differences</h3>
-        <div id="plannerDifferences"></div>
+                <h2>Migration Plan Results</h2>
 
-        <h3>Generated Migration SQL</h3>
-        <div id="plannerSql"></div>
+                <h3>Schema Differences</h3>
+                <div id="plannerDifferences"></div>
 
-        <h3>Validation Errors</h3>
-        <div id="plannerErrors"></div>
+                <h3>Generated Migration SQL</h3>
+                <div id="plannerSql"></div>
 
-    </div>
+                <h3>Validation Errors</h3>
+                <div id="plannerErrors"></div>
 
-</section>
+            </div>
 
+        </section>
 
-        <!-- Migration History Page -->
+        <!-- MIGRATION HISTORY -->
         <section id="history" class="page hidden">
 
-            <header>
+            <header class="page-header">
+                <span class="section-eyebrow">ACTIVITY LOG</span>
                 <h1>Migration History</h1>
-                <p>View previous migration activities.</p>
+                <p>Monitor previous migration activities and execution results.</p>
             </header>
 
             <div id="historyContainer">
