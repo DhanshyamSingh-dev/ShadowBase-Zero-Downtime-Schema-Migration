@@ -35,7 +35,6 @@
         <div class="nav-label">WORKSPACE</div>
 
         <nav>
-
             <a href="#" class="active" data-page="dashboard">
                 <i class="fa-solid fa-chart-pie"></i>
                 <span>Dashboard</span>
@@ -70,7 +69,6 @@
                 <i class="fa-solid fa-clock-rotate-left"></i>
                 <span>Migration History</span>
             </a>
-
         </nav>
 
         <div class="sidebar-bottom">
@@ -88,7 +86,6 @@
 
         <!-- TOP HEADER -->
         <div class="topbar">
-
             <div class="topbar-left">
                 <span class="topbar-label">WORKSPACE / DATABASE SYSTEM</span>
                 <h1 id="pageTitle">Dashboard Overview</h1>
@@ -104,14 +101,12 @@
                     <i class="fa-solid fa-user"></i>
                 </div>
             </div>
-
         </div>
 
         <!-- DASHBOARD -->
         <section id="dashboard" class="page">
 
             <div class="welcome">
-
                 <div class="welcome-content">
                     <span class="welcome-tag">
                         <i class="fa-solid fa-bolt"></i>
@@ -153,7 +148,6 @@
                         <i class="fa-solid fa-shield-halved"></i>
                     </div>
                 </div>
-
             </div>
 
             <!-- OVERVIEW STATS -->
@@ -165,7 +159,6 @@
             </div>
 
             <div class="cards">
-
                 <div class="card stat-card">
                     <div class="stat-top">
                         <div class="stat-icon blue">
@@ -201,7 +194,6 @@
                     <p id="migrationCount">0</p>
                     <span class="stat-description">Recorded migration activities</span>
                 </div>
-
             </div>
 
             <!-- DATABASE ENVIRONMENTS -->
@@ -213,9 +205,7 @@
             </div>
 
             <div class="database-grid">
-
                 <div class="database-panel source-panel">
-
                     <div class="database-panel-header">
                         <div class="database-icon source-icon">
                             <i class="fa-solid fa-database"></i>
@@ -244,11 +234,9 @@
                         Explore Source
                         <i class="fa-solid fa-arrow-right"></i>
                     </button>
-
                 </div>
 
                 <div class="database-panel migration-panel">
-
                     <div class="database-panel-header">
                         <div class="database-icon migration-icon">
                             <i class="fa-solid fa-box"></i>
@@ -277,9 +265,7 @@
                         Explore Migration DB
                         <i class="fa-solid fa-arrow-right"></i>
                     </button>
-
                 </div>
-
             </div>
 
             <!-- QUICK ACTIONS -->
@@ -291,7 +277,6 @@
             </div>
 
             <div class="quick-actions">
-
                 <div class="quick-action-card"
                      onclick="document.querySelector('[data-page=schema]').click()">
                     <i class="fa-solid fa-diagram-project"></i>
@@ -319,7 +304,6 @@
                     <h3>Migration History</h3>
                     <p>Review previous migration runs.</p>
                 </div>
-
             </div>
 
         </section>
@@ -334,11 +318,9 @@
             </header>
 
             <div class="form-container">
-
                 <h2><i class="fa-solid fa-plug"></i> MySQL Configuration</h2>
 
                 <form id="connectionForm">
-
                     <label for="host">Database Host</label>
                     <input type="text" id="host"
                            placeholder="localhost"
@@ -367,7 +349,6 @@
                         <i class="fa-solid fa-plug"></i>
                         Test Connection
                     </button>
-
                 </form>
 
                 <p id="connectionMessage"></p>
@@ -377,25 +358,26 @@
                     This form currently checks the backend-configured
                     database. It does not dynamically change backend credentials.
                 </p>
-
             </div>
 
         </section>
 
-       <header class="page-header">
-    <span class="section-eyebrow">DATABASE MANAGEMENT</span>
-    <h1>Database Explorer</h1>
-    <p>Explore source and migration database environments separately.</p>
+        <!-- DATABASE EXPLORER -->
+        <section id="explorer" class="page hidden">
 
-    <button id="refreshExplorerBtn" class="btn-primary">
-        <i class="fa-solid fa-rotate"></i>
-        Refresh Explorer
-    </button>
-</header>
+            <header class="page-header">
+                <span class="section-eyebrow">DATABASE MANAGEMENT</span>
+                <h1>Database Explorer</h1>
+                <p>Explore source and migration database environments separately.</p>
+
+                <button id="refreshExplorerBtn" class="btn-primary">
+                    <i class="fa-solid fa-rotate"></i>
+                    Refresh Explorer
+                </button>
+            </header>
 
             <!-- SOURCE DATABASE -->
             <div class="explorer-environment source-explorer">
-
                 <div class="explorer-heading">
                     <div>
                         <span class="environment-type source-type">SOURCE</span>
@@ -423,12 +405,10 @@
                         <p>User records will appear here after backend integration.</p>
                     </div>
                 </div>
-
             </div>
 
             <!-- MIGRATION DATABASE -->
             <div class="explorer-environment migration-explorer">
-
                 <div class="explorer-heading">
                     <div>
                         <span class="environment-type migration-type">MIGRATION TEST</span>
@@ -449,7 +429,7 @@
                     </div>
                 </div>
 
-                <!-- PRODUCT RECORDS - NEW SECTION -->
+                <!-- PRODUCT RECORDS -->
                 <div class="explorer-section">
                     <h3><i class="fa-solid fa-box"></i> Product Records</h3>
 
@@ -465,7 +445,6 @@
                         <p>Test user records will appear here after backend integration.</p>
                     </div>
                 </div>
-
             </div>
 
         </section>
@@ -504,7 +483,6 @@
             </header>
 
             <div class="schema-editor">
-
                 <h2><i class="fa-solid fa-code-compare"></i> Target Schema Configuration</h2>
 
                 <div class="form-group">
@@ -534,11 +512,9 @@
                 </button>
 
                 <p id="comparisonMessage"></p>
-
             </div>
 
             <div id="comparisonResults" class="schema-editor hidden">
-
                 <h2>Comparison Results</h2>
 
                 <h3>Schema Differences</h3>
@@ -549,7 +525,6 @@
 
                 <h3>Validation Errors</h3>
                 <div id="validationErrorsContainer"></div>
-
             </div>
 
         </section>
@@ -564,7 +539,6 @@
             </header>
 
             <div class="schema-editor">
-
                 <h2><i class="fa-solid fa-terminal"></i> Migration Configuration</h2>
 
                 <div class="form-group">
@@ -594,11 +568,9 @@
                 </button>
 
                 <p id="plannerMessage"></p>
-
             </div>
 
             <div id="plannerResults" class="schema-editor hidden">
-
                 <h2>Migration Plan Results</h2>
 
                 <h3>Schema Differences</h3>
@@ -609,7 +581,6 @@
 
                 <h3>Validation Errors</h3>
                 <div id="plannerErrors"></div>
-
             </div>
 
         </section>

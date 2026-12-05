@@ -199,15 +199,29 @@ public class SchemaComparisonService {
         return null;
     }
 
-    private String formatDataType(ColumnInfo column) {
+   private String formatDataType(ColumnInfo column) {
 
-        if (column.getLength() != null) {
-            return column.getDataType() + "("
-                    + column.getLength() + ")";
-        }
+    String dataType = column.getDataType();
 
-        return column.getDataType();
+    if (dataType == null) {
+        return "";
     }
+
+    dataType = dataType.toUpperCase();
+
+    if (column.getLength() != null
+            && (
+                dataType.equals("VARCHAR")
+                || dataType.equals("CHAR")
+                || dataType.equals("BINARY")
+                || dataType.equals("VARBINARY")
+            )) {
+
+        return dataType + "(" + column.getLength() + ")";
+    }
+
+    return dataType;
+}
 
     private String formatColumn(ColumnInfo column) {
 
