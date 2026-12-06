@@ -473,62 +473,82 @@
 
         </section>
 
-        <!-- SCHEMA COMPARISON -->
-        <section id="comparison" class="page hidden">
+       
+<!-- SCHEMA COMPARISON -->
+<section id="comparison" class="page hidden">
 
-            <header class="page-header">
-                <span class="section-eyebrow">SCHEMA ANALYSIS</span>
-                <h1>Schema Comparison</h1>
-                <p>Compare your current database schema with a target schema.</p>
-            </header>
+    <header class="page-header">
+        <span class="section-eyebrow">SCHEMA ANALYSIS</span>
+        <h1>Schema Comparison</h1>
+        <p>Compare your current database schema with a target schema.</p>
+    </header>
 
-            <div class="schema-editor">
-                <h2><i class="fa-solid fa-code-compare"></i> Target Schema Configuration</h2>
+    <div class="schema-editor">
 
-                <div class="form-group">
-                    <label for="targetSchemaName">Schema Name</label>
+        <h2>
+            <i class="fa-solid fa-code-compare"></i>
+            Target Schema Configuration
+        </h2>
 
-                    <input
-                        type="text"
-                        id="targetSchemaName"
-                        value="shadowbase_test"
-                        placeholder="Enter schema name"
-                    >
-                </div>
+        <div class="form-group">
+            <label for="targetSchemaName">Schema Name</label>
 
-                <div class="form-group">
-                    <label for="targetSchemaJson">Target Schema JSON</label>
+            <input
+                type="text"
+                id="targetSchemaName"
+                value="shadowbase_migration_test"
+                placeholder="Enter schema name"
+            >
+        </div>
 
-                    <textarea
-                        id="targetSchemaJson"
-                        rows="20"
-                        placeholder="Enter target schema JSON"
-                    ></textarea>
-                </div>
+        <div class="form-group">
+            <label>Current Database Schema</label>
 
-                <button type="button" id="compareSchemaBtn">
-                    <i class="fa-solid fa-code-compare"></i>
-                    Compare Schema
-                </button>
+            <button type="button" id="loadCurrentSchemaBtn">
+                <i class="fa-solid fa-database"></i>
+                Load Current Schema
+            </button>
 
-                <p id="comparisonMessage"></p>
-            </div>
+            <p id="loadSchemaMessage"></p>
+        </div>
 
-            <div id="comparisonResults" class="schema-editor hidden">
-                <h2>Comparison Results</h2>
+        <div class="form-group">
+            <label for="targetSchemaJson">Target Schema JSON</label>
 
-                <h3>Schema Differences</h3>
-                <div id="differencesContainer"></div>
+            <textarea
+                id="targetSchemaJson"
+                rows="20"
+                placeholder="Click Load Current Schema to fetch database schema"
+            ></textarea>
+        </div>
 
-                <h3>Migration Plan</h3>
-                <div id="migrationPlanContainer"></div>
+        <button type="button" id="compareSchemaBtn">
+            <i class="fa-solid fa-code-compare"></i>
+            Compare Schema
+        </button>
 
-                <h3>Validation Errors</h3>
-                <div id="validationErrorsContainer"></div>
-            </div>
+        <p id="comparisonMessage"></p>
 
-        </section>
+    </div>
 
+    <div id="comparisonResults" class="schema-editor hidden">
+
+        <h2>Comparison Results</h2>
+
+        <h3>Schema Differences</h3>
+        <div id="differencesContainer"></div>
+
+        <h3>Migration Plan</h3>
+        <div id="migrationPlanContainer"></div>
+
+        <h3>Validation Errors</h3>
+        <div id="validationErrorsContainer"></div>
+
+    </div>
+
+</section>
+
+ 
         <!-- MIGRATION PLANNER -->
         <section id="planner" class="page hidden">
 
@@ -552,15 +572,28 @@
                     >
                 </div>
 
-                <div class="form-group">
-                    <label for="plannerSchemaJson">Target Schema JSON</label>
+               
+<div class="form-group">
+    <label>Current Migration Database Schema</label>
 
-                    <textarea
-                        id="plannerSchemaJson"
-                        rows="20"
-                        placeholder="Enter target schema JSON"
-                    ></textarea>
-                </div>
+    <button type="button" id="plannerLoadCurrentSchemaBtn">
+        <i class="fa-solid fa-database"></i>
+        Load Current Schema
+    </button>
+
+    <p id="plannerLoadSchemaMessage"></p>
+</div>
+
+<div class="form-group">
+    <label for="plannerSchemaJson">Target Schema JSON</label>
+
+    <textarea
+        id="plannerSchemaJson"
+        rows="20"
+        placeholder="Click Load Current Schema to fetch migration database schema"
+    ></textarea>
+</div>
+
 
                 <button type="button" id="generatePlanBtn">
                     <i class="fa-solid fa-wand-magic-sparkles"></i>

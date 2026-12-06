@@ -489,6 +489,165 @@ if (compareSchemaBtn) {
 
 }
 
+// LOAD CURRENT DATABASE SCHEMA
+
+const loadCurrentSchemaBtn =
+    document.getElementById("loadCurrentSchemaBtn");
+
+if (loadCurrentSchemaBtn) {
+
+    loadCurrentSchemaBtn.addEventListener("click", async function () {
+
+        const schemaName =
+            document.getElementById("targetSchemaName").value.trim();
+
+        const jsonInput =
+            document.getElementById("targetSchemaJson");
+
+        const message =
+            document.getElementById("loadSchemaMessage");
+
+        if (!schemaName) {
+            message.textContent = "Please enter schema name.";
+            message.style.color = "red";
+            return;
+        }
+
+        loadCurrentSchemaBtn.disabled = true;
+        loadCurrentSchemaBtn.textContent = "Loading Schema...";
+
+        try {
+
+            const response = await fetch(
+                `${API_BASE_URL}/api/migrations/schema/tables`
+            );
+
+            if (!response.ok) {
+                throw new Error(`Server error: ${response.status}`);
+            }
+
+            const tables = await response.json();
+
+            if (!Array.isArray(tables)) {
+                throw new Error("Invalid schema response.");
+            }
+
+            const targetSchema = {
+                schemaName: schemaName,
+                tables: tables
+            };
+
+            jsonInput.value =
+                JSON.stringify(targetSchema, null, 2);
+
+            message.textContent =
+                `Schema loaded successfully! ${tables.length} tables found.`;
+
+            message.style.color = "green";
+
+        } catch (error) {
+
+            console.error(error);
+
+            message.textContent = "Failed to load schema.";
+            message.style.color = "red";
+
+        } finally {
+
+            loadCurrentSchemaBtn.disabled = false;
+            loadCurrentSchemaBtn.textContent = "Load Current Schema";
+
+        }
+
+    });
+
+}
+
+// =====================================
+// LOAD CURRENT MIGRATION DATABASE SCHEMA
+// =====================================
+
+const plannerLoadCurrentSchemaBtn =
+    document.getElementById("plannerLoadCurrentSchemaBtn");
+
+if (plannerLoadCurrentSchemaBtn) {
+
+    plannerLoadCurrentSchemaBtn.addEventListener("click", async function () {
+
+        const schemaName =
+            document.getElementById("plannerSchemaName").value.trim();
+
+        const jsonInput =
+            document.getElementById("plannerSchemaJson");
+
+        const message =
+            document.getElementById("plannerLoadSchemaMessage");
+
+        if (!schemaName) {
+            message.textContent = "Please enter schema name.";
+            message.style.color = "red";
+            return;
+        }
+
+        plannerLoadCurrentSchemaBtn.disabled = true;
+
+        plannerLoadCurrentSchemaBtn.innerHTML =
+            '<i class="fa-solid fa-spinner fa-spin"></i> Loading Schema...';
+
+        message.textContent = "Fetching migration database schema...";
+        message.style.color = "#0284c7";
+
+        try {
+
+            const response = await fetch(
+                `${API_BASE_URL}/api/migrations/schema/tables`
+            );
+
+            if (!response.ok) {
+                throw new Error(`Server error: ${response.status}`);
+            }
+
+            const tables = await response.json();
+
+            if (!Array.isArray(tables)) {
+                throw new Error("Invalid schema response.");
+            }
+
+            const targetSchema = {
+                schemaName: schemaName,
+                tables: tables
+            };
+
+            jsonInput.value =
+                JSON.stringify(targetSchema, null, 2);
+
+            message.textContent =
+                `Schema loaded successfully! ${tables.length} tables found.`;
+
+            message.style.color = "green";
+
+        } catch (error) {
+
+            console.error("Planner Schema Loading Error:", error);
+
+            message.textContent =
+                "Failed to load migration database schema.";
+
+            message.style.color = "red";
+
+        } finally {
+
+            plannerLoadCurrentSchemaBtn.disabled = false;
+
+            plannerLoadCurrentSchemaBtn.innerHTML =
+                '<i class="fa-solid fa-database"></i> Load Current Schema';
+
+        }
+
+    });
+
+}
+
 
 // =====================================
 // MIGRATION PLANNER FUNCTIONALITY

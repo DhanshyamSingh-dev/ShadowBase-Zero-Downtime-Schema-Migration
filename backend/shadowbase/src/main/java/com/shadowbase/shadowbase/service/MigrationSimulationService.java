@@ -51,7 +51,8 @@ public class MigrationSimulationService {
 
         try {
 
-            if (request == null || request.getTargetSchema() == null
+            if (request == null
+                    || request.getTargetSchema() == null
                     || request.getTargetSchema().getTables() == null) {
 
                 throw new IllegalArgumentException(
@@ -59,32 +60,26 @@ public class MigrationSimulationService {
                 );
             }
 
-            TargetSchemaDTO targetSchema = request.getTargetSchema();
+            TargetSchemaDTO targetSchema =
+                    request.getTargetSchema();
 
             List<TableInfo> currentSchema =
                     schemaReaderService.getTables();
 
             List<SchemaDifference> differences =
                     comparisonService.compareSchemas(
-                            currentSchema, targetSchema
+                            currentSchema,
+                            targetSchema
                     );
 
             List<String> migrationPlan =
                     planService.generatePlan(
-                            differences, targetSchema
+                            differences,
+                            targetSchema
                     );
 
-            List<String> validationErrors =
-                    validationService.validatePlan(migrationPlan);
-
-            if (!validationErrors.isEmpty()) {
-
-                result = createFailedResult(
-                        startTime,
-                        String.join("; ", validationErrors)
-                );
-
-            } else if (migrationPlan.isEmpty()) {
+            // No migration required
+            if (migrationPlan.isEmpty()) {
 
                 result = new MigrationExecutionResult();
 
@@ -93,51 +88,76 @@ public class MigrationSimulationService {
                 result.setStatus("SUCCESS");
                 result.setExecutedStatements(new ArrayList<>());
                 result.setSchemaVerified(true);
+
                 result.setVerificationMessage(
                         "No migration required. Schema already matches target."
                 );
 
-            } else if (!request.isApproved()) {
+            }
+
+            // Check approval before validation
+            else if (!request.isApproved()) {
 
                 result = createFailedResult(
                         startTime,
                         "Migration execution blocked. Explicit approval is required."
                 );
 
-            } else {
+            }
 
-                result = executionService.executeMigration(migrationPlan);
+            // Validate before execution
+            else {
 
-                if ("SUCCESS".equals(result.getStatus())) {
+                List<String> validationErrors =
+                        validationService.validatePlan(migrationPlan);
 
-                    List<TableInfo> updatedSchema =
-                            schemaReaderService.getTables();
+                if (!validationErrors.isEmpty()) {
 
-                    List<SchemaDifference> remainingDifferences =
-                            comparisonService.compareSchemas(
-                                    updatedSchema, targetSchema
+                    result = createFailedResult(
+                            startTime,
+                            String.join("; ", validationErrors)
+                    );
+
+                } else {
+
+                    result = executionService.executeMigration(
+                            migrationPlan
+                    );
+
+                    if ("SUCCESS".equals(result.getStatus())) {
+
+                        List<TableInfo> updatedSchema =
+                                schemaReaderService.getTables();
+
+                        List<SchemaDifference> remainingDifferences =
+                                comparisonService.compareSchemas(
+                                        updatedSchema,
+                                        targetSchema
+                                );
+
+                        boolean verified =
+                                remainingDifferences.isEmpty();
+
+                        result.setSchemaVerified(verified);
+
+                        if (verified) {
+
+                            result.setVerificationMessage(
+                                    "Migration schema matches the requested target schema."
                             );
 
-                    boolean verified = remainingDifferences.isEmpty();
+                            rollbackService.recordSuccessfulMigration(
+                                    differences
+                            );
 
-                    result.setSchemaVerified(verified);
+                        } else {
 
-                    if (verified) {
-
-                        result.setVerificationMessage(
-                                "Migration schema matches the requested target schema."
-                        );
-
-                        // Store rollback information after verified migration
-                        rollbackService.recordSuccessfulMigration(differences);
-
-                    } else {
-
-                        result.setVerificationMessage(
-                                "Schema verification failed. "
-                                + remainingDifferences.size()
-                                + " differences remain."
-                        );
+                            result.setVerificationMessage(
+                                    "Schema verification failed. "
+                                    + remainingDifferences.size()
+                                    + " differences remain."
+                            );
+                        }
                     }
                 }
             }
@@ -155,11 +175,15 @@ public class MigrationSimulationService {
         // Save migration result in history
         try {
 
-            historyService.saveHistory("EXECUTION", result);
+            historyService.saveHistory(
+                    "EXECUTION",
+                    result
+            );
 
         } catch (Exception historyException) {
 
-            String message = "Migration history could not be saved: "
+            String message =
+                    "Migration history could not be saved: "
                     + historyException.getMessage();
 
             if (result.getVerificationMessage() == null) {
@@ -169,7 +193,8 @@ public class MigrationSimulationService {
             } else {
 
                 result.setVerificationMessage(
-                        result.getVerificationMessage() + " " + message
+                        result.getVerificationMessage()
+                                + " " + message
                 );
             }
         }
@@ -178,7 +203,8 @@ public class MigrationSimulationService {
     }
 
     private MigrationExecutionResult createFailedResult(
-            LocalDateTime startTime, String errorMessage) {
+            LocalDateTime startTime,
+            String errorMessage) {
 
         MigrationExecutionResult result =
                 new MigrationExecutionResult();
@@ -189,6 +215,7 @@ public class MigrationSimulationService {
         result.setErrorMessage(errorMessage);
         result.setExecutedStatements(new ArrayList<>());
         result.setSchemaVerified(false);
+
         result.setVerificationMessage(
                 "Migration could not be completed."
         );

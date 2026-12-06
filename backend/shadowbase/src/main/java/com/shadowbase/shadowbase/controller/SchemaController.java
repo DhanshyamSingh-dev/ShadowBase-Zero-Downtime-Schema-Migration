@@ -123,15 +123,16 @@ public class SchemaController {
         }
     }
 
-    // Compare complete schema
+    // Compare complete schema using isolated migration database
     @PostMapping("/api/schema/compare")
     public Map<String, Object> compareFullSchema(
             @RequestBody TargetSchemaDTO targetSchema) {
 
         try {
 
+            // Read current schema from migration test database
             List<TableInfo> currentSchema =
-                    schemaReaderService.getTables();
+                    migrationSchemaReaderService.getTables();
 
             List<SchemaDifference> differences =
                     comparisonService.compareSchemas(
@@ -166,7 +167,7 @@ public class SchemaController {
         }
     }
 
-    // Generate migration plan
+    // Generate migration plan using isolated migration database
     @PostMapping("/api/migrations/plan")
     public Map<String, Object> generateMigrationPlan(
             @RequestBody TargetSchemaDTO targetSchema) {
@@ -174,7 +175,7 @@ public class SchemaController {
         try {
 
             List<TableInfo> currentSchema =
-        migrationSchemaReaderService.getTables();
+                    migrationSchemaReaderService.getTables();
 
             List<SchemaDifference> differences =
                     comparisonService.compareSchemas(
