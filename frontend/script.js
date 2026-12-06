@@ -225,6 +225,7 @@ if (refreshButton) {
 }
 
 
+
 // =====================================
 // DATABASE CONNECTION FORM
 // =====================================
@@ -238,56 +239,91 @@ if (connectionForm) {
         event.preventDefault();
 
         const host = document.getElementById("host").value.trim();
-        const port = document.getElementById("port").value.trim();
+        const port = Number(document.getElementById("port").value);
         const database = document.getElementById("database").value.trim();
         const username = document.getElementById("username").value.trim();
 
-        const message = document.getElementById("connectionMessage");
+        const passwordInput = document.getElementById("password");
+        const password = passwordInput.value;
 
-        if (!host || !port || !database || !username) {
+        const message = document.getElementById("connectionMessage");
+        const button = connectionForm.querySelector(
+            'button[type="submit"]'
+        );
+
+        if (!host || !port || !database || !username || !password) {
 
             message.textContent = "Please fill all required fields!";
-            message.style.color = "red";
+            message.style.color = "#dc2626";
 
             return;
-
         }
 
-        message.textContent =
-            "Checking configured backend database...";
-
+        message.textContent = "Testing database connection...";
         message.style.color = "#0284c7";
+
+        button.disabled = true;
+        button.textContent = "Testing Connection...";
 
         try {
 
             const response = await fetch(
-                `${API_BASE_URL}/api/migrations/database`
-            );
+                `${API_BASE_URL}/api/database/test-connection`,
+                {
+                    method: "POST",
 
-            if (!response.ok) {
-                throw new Error("Database connection failed");
-            }
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        host: host,
+                        port: port,
+                        database: database,
+                        username: username,
+                        password: password
+                    })
+                }
+            );
 
             const data = await response.json();
 
-            message.textContent =
-                `Backend database connected: ${data.databaseName}`;
+            if (!response.ok) {
+                throw new Error(
+                    data.message || "Invalid connection details."
+                );
+            }
 
-            message.style.color = "#16a34a";
+            if (data.connected) {
 
-            loadDashboard();
+                message.textContent =
+                    `Connected Successfully: ${data.databaseName}`;
 
-        }
+                message.style.color = "#16a34a";
 
-        catch (error) {
+            } else {
+
+                message.textContent = data.message;
+                message.style.color = "#dc2626";
+            }
+
+        } catch (error) {
 
             console.error("Connection Error:", error);
 
             message.textContent =
-                "Unable to connect to backend database.";
+                error.message || "Unable to test database connection.";
 
             message.style.color = "#dc2626";
 
+        } finally {
+
+            passwordInput.value = "";
+
+            button.disabled = false;
+
+            button.innerHTML =
+                '<i class="fa-solid fa-plug"></i> Test Connection';
         }
 
     });
