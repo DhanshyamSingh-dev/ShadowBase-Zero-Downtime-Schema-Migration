@@ -966,6 +966,66 @@ button:disabled {
 }
 
 /* =========================================
+   DATABASE EXPLORER REFRESH BUTTON
+   ========================================= */
+
+#refreshExplorerBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    padding: 12px 22px;
+    margin-top: 18px;
+
+    background: linear-gradient(110deg, #7c3aed, #0891b2);
+    color: #ffffff;
+
+    border: 1px solid rgba(139, 92, 246, 0.4);
+    border-radius: 10px;
+
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+
+    cursor: pointer;
+    box-shadow: 0 5px 18px rgba(124, 58, 237, 0.2);
+
+    transition: all 0.3s ease;
+}
+
+#refreshExplorerBtn:hover {
+    background: linear-gradient(110deg, #6d28d9, #0e7490);
+    transform: translateY(-3px);
+    box-shadow: 0 9px 25px rgba(124, 58, 237, 0.35);
+}
+
+#refreshExplorerBtn:active {
+    transform: translateY(0);
+}
+
+#refreshExplorerBtn i {
+    font-size: 14px;
+    transition: transform 0.4s ease;
+}
+
+#refreshExplorerBtn:hover i {
+    transform: rotate(180deg);
+}
+
+#refreshExplorerBtn:focus-visible {
+    outline: 2px solid #67e8f9;
+    outline-offset: 4px;
+}
+
+#refreshExplorerBtn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* =========================================
    SCHEMA READER
    ========================================= */
 
@@ -1294,6 +1354,7 @@ button:disabled {
     border: 1px solid rgba(139, 92, 246, 0.3);
     border-radius: 7px;
     font-size: 10px;
+    cursor: pointer;
 }
 
 .history-sql {
@@ -1326,6 +1387,132 @@ button:disabled {
     color: #f87171;
     border-radius: 9px;
 }
+
+/* =========================================
+   VIEW HISTORY DETAILS BUTTON
+   ========================================= */
+
+.history-view-details {
+    margin-top: 18px;
+    padding: 11px 20px;
+    background: linear-gradient(110deg, #7c3aed, #0891b2);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.history-view-details:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(124, 58, 237, 0.3);
+}
+
+.history-view-details:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+/* =========================================
+   HISTORY DETAILS MODAL
+   ========================================= */
+
+#historyDetailsModal {
+    backdrop-filter: blur(7px);
+    animation: historyModalFade 0.25s ease;
+}
+
+#historyDetailsModal > div {
+    animation: historyModalSlide 0.3s ease;
+}
+
+#historyDetailsModal h2 {
+    color: #f8fafc;
+    font-size: 23px;
+    font-weight: 800;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #374151;
+}
+
+#historyDetailsModal h4 {
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+}
+
+#historyDetailsModal button {
+    transition: 0.25s;
+}
+
+#historyDetailsModal button:hover {
+    background: #4f46e5 !important;
+    transform: translateY(-2px);
+}
+
+#historyDetailsModal button:focus-visible {
+    outline: 2px solid #67e8f9;
+    outline-offset: 3px;
+}
+
+@keyframes historyModalFade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes historyModalSlide {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* =========================================
+   HISTORY RESPONSIVE DESIGN
+   ========================================= */
+
+@media (max-width: 768px) {
+
+    .history-stats {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .history-stat-card {
+        padding: 17px;
+    }
+
+    .history-details {
+        grid-template-columns: 1fr;
+    }
+
+    .history-record-card {
+        padding: 16px;
+    }
+
+    .history-toolbar {
+        flex-wrap: wrap;
+    }
+
+    #historyDetailsModal {
+        padding: 10px !important;
+    }
+
+    #historyDetailsModal > div {
+        padding: 18px !important;
+        max-height: 90vh !important;
+    }
+
+}
+
 
 /* =========================================
    SCROLLBAR

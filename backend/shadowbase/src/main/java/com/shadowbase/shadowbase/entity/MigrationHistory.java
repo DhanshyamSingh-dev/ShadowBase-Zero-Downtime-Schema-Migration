@@ -27,6 +27,15 @@ public class MigrationHistory {
     @Column(name = "sql_summary", columnDefinition = "TEXT")
     private String sqlSummary;
 
+    @Column(name = "executed_statements", columnDefinition = "LONGTEXT")
+    private String executedStatements;
+
+    @Column(name = "error_message", columnDefinition = "TEXT")
+    private String errorMessage;
+
+    @Column(name = "verification_message", columnDefinition = "TEXT")
+    private String verificationMessage;
+
     @Column(nullable = false, length = 30)
     private String status;
 
@@ -72,6 +81,30 @@ public class MigrationHistory {
 
     public void setSqlSummary(String sqlSummary) {
         this.sqlSummary = sqlSummary;
+    }
+
+    public String getExecutedStatements() {
+        return executedStatements;
+    }
+
+    public void setExecutedStatements(String executedStatements) {
+        this.executedStatements = executedStatements;
+    }
+
+    public String getErrorMessage() {
+        return errorMessage;
+    }
+
+    public void setErrorMessage(String errorMessage) {
+        this.errorMessage = errorMessage;
+    }
+
+    public String getVerificationMessage() {
+        return verificationMessage;
+    }
+
+    public void setVerificationMessage(String verificationMessage) {
+        this.verificationMessage = verificationMessage;
     }
 
     public String getStatus() {

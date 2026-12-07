@@ -974,6 +974,7 @@ async function copyHistoryId(migrationId, button) {
 }
 
 
+
 // =====================================
 // LOAD MIGRATION HISTORY
 // =====================================
@@ -1253,6 +1254,20 @@ async function loadHistory() {
 
             card.appendChild(sqlSection);
 
+            // VIEW DETAILS BUTTON
+
+            const viewButton = document.createElement("button");
+
+            viewButton.type = "button";
+            viewButton.textContent = "View Details";
+            viewButton.className = "history-view-details";
+
+            viewButton.addEventListener("click", () => {
+                openHistoryDetails(record.id, viewButton);
+            });
+
+            card.appendChild(viewButton);
+
             historyContainer.appendChild(card);
 
         });
@@ -1286,6 +1301,252 @@ async function loadHistory() {
 
 }
 
+// =====================================
+// OPEN MIGRATION HISTORY DETAILS
+// =====================================
+
+async function openHistoryDetails(id, button) {
+
+    try {
+
+        button.disabled = true;
+        button.textContent = "Loading...";
+
+        const response = await fetch(
+            `${API_BASE_URL}/api/migrations/history/${id}`
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to fetch migration details.");
+        }
+
+        const record = await response.json();
+
+        renderHistoryDetails(record);
+
+    }
+
+    catch (error) {
+
+        console.error("History Details Error:", error);
+
+        alert(error.message);
+
+    }
+
+    finally {
+
+        button.disabled = false;
+        button.textContent = "View Details";
+
+    }
+
+}
+
+
+// =====================================
+// RENDER MIGRATION HISTORY DETAILS
+// =====================================
+
+function renderHistoryDetails(record) {
+
+    // MODAL OVERLAY
+
+    const overlay = document.createElement("div");
+
+    overlay.id = "historyDetailsModal";
+
+    overlay.style.cssText = `
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.75);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        padding: 20px;
+    `;
+
+    // MODAL CONTAINER
+
+    const modal = document.createElement("div");
+
+    modal.style.cssText = `
+        background: #111827;
+        color: #f9fafb;
+        width: 100%;
+        max-width: 750px;
+        max-height: 85vh;
+        overflow-y: auto;
+        border-radius: 14px;
+        padding: 25px;
+        border: 1px solid #374151;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    `;
+
+    // DETAIL HELPER
+
+    function createDetail(label, value) {
+
+        const section = document.createElement("div");
+
+        section.style.cssText = `
+            margin-bottom: 18px;
+        `;
+
+        const heading = document.createElement("h4");
+
+        heading.textContent = label;
+
+        heading.style.cssText = `
+            color: #9ca3af;
+            margin-bottom: 7px;
+            font-size: 13px;
+        `;
+
+        const content = document.createElement("div");
+
+        content.textContent =
+            value === null || value === undefined || value === ""
+                ? "Not available"
+                : value;
+
+        content.style.cssText = `
+            background: #1f2937;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        `;
+
+        section.appendChild(heading);
+        section.appendChild(content);
+
+        return section;
+
+    }
+
+    // MODAL TITLE
+
+    const title = document.createElement("h2");
+
+    title.textContent = "Migration Details";
+
+    title.style.marginBottom = "20px";
+
+    // STATUS BADGE
+
+    const status = document.createElement("div");
+
+    status.textContent =
+        `Status: ${record.status || "UNKNOWN"}`;
+
+    status.style.cssText = `
+        display: inline-block;
+        padding: 7px 14px;
+        border-radius: 20px;
+        background: ${
+            record.status === "SUCCESS" ? "#14532d" : "#7f1d1d"
+        };
+        color: white;
+        margin-bottom: 20px;
+        font-weight: bold;
+    `;
+
+    // CLOSE BUTTON
+
+    const closeButton = document.createElement("button");
+
+    closeButton.textContent = "Close";
+
+    closeButton.style.cssText = `
+        background: #374151;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 7px;
+        cursor: pointer;
+        margin-top: 10px;
+    `;
+
+    closeButton.addEventListener("click", () => {
+        overlay.remove();
+    });
+
+    // MODAL CONTENT
+
+    modal.append(
+
+        title,
+
+        status,
+
+        createDetail("History ID", record.id),
+
+        createDetail("Migration ID", record.migrationId),
+
+        createDetail(
+            "Migration Type",
+            record.description || record.migrationType
+        ),
+
+        createDetail("Start Time", record.startTime),
+
+        createDetail("End Time", record.endTime),
+
+        createDetail("Created At", record.createdAt),
+
+        createDetail("Error Message", record.errorMessage),
+
+        createDetail("SQL Summary", record.sqlSummary),
+
+        createDetail(
+            "Executed SQL Statements",
+            record.executedStatements
+        ),
+
+        createDetail(
+            "Verification Message",
+            record.verificationMessage
+        ),
+
+        closeButton
+
+    );
+
+    // CLOSE ON OUTSIDE CLICK
+
+    overlay.appendChild(modal);
+
+    overlay.addEventListener("click", (event) => {
+
+        if (event.target === overlay) {
+            overlay.remove();
+        }
+
+    });
+
+    // CLOSE ON ESCAPE KEY
+
+    document.addEventListener("keydown", function closeOnEscape(event) {
+
+        if (event.key === "Escape") {
+
+            overlay.remove();
+
+            document.removeEventListener(
+                "keydown",
+                closeOnEscape
+            );
+
+        }
+
+    });
+
+    document.body.appendChild(overlay);
+
+}
 
 // =====================================
 // DATABASE EXPLORER HELPERS

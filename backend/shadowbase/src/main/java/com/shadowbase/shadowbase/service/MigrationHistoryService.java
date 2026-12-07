@@ -27,7 +27,7 @@ public class MigrationHistoryService {
         this.jdbcTemplate = new JdbcTemplate(migrationDataSource);
     }
 
-    // Save migration execution result in Docker database
+    // Save migration execution result
     public void saveHistory(
             String migrationType,
             MigrationExecutionResult result) {
@@ -86,6 +86,9 @@ public class MigrationHistoryService {
                 SELECT id, migration_id,
                        COALESCE(NULLIF(description, ''), migration_type) AS description,
                        COALESCE(NULLIF(sql_summary, ''), NULLIF(executed_statements, '')) AS sql_summary,
+                       executed_statements,
+                       error_message,
+                       verification_message,
                        status, start_time, end_time, created_at
                 FROM migration_history
                 ORDER BY id DESC
@@ -94,13 +97,16 @@ public class MigrationHistoryService {
         return jdbcTemplate.query(sql, historyRowMapper());
     }
 
-    // Retrieve one migration history record
+    // Retrieve one migration history record with complete details
     public MigrationHistory getHistoryById(Long id) {
 
         String sql = """
                 SELECT id, migration_id,
                        COALESCE(NULLIF(description, ''), migration_type) AS description,
                        COALESCE(NULLIF(sql_summary, ''), NULLIF(executed_statements, '')) AS sql_summary,
+                       executed_statements,
+                       error_message,
+                       verification_message,
                        status, start_time, end_time, created_at
                 FROM migration_history
                 WHERE id = ?
@@ -132,6 +138,13 @@ public class MigrationHistoryService {
                 history.setMigrationId(rs.getString("migration_id"));
                 history.setDescription(rs.getString("description"));
                 history.setSqlSummary(rs.getString("sql_summary"));
+                history.setExecutedStatements(
+                        rs.getString("executed_statements")
+                );
+                history.setErrorMessage(rs.getString("error_message"));
+                history.setVerificationMessage(
+                        rs.getString("verification_message")
+                );
                 history.setStatus(rs.getString("status"));
 
                 if (rs.getTimestamp("start_time") != null) {
